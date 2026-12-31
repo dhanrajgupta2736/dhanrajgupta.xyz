@@ -21,6 +21,19 @@ export const profile = {
   },
 };
 
+// The "Now" card in the About section. Update it when your situation changes.
+export const now = {
+  label: 'January 2027',
+  items: [
+    {
+      icon: 'Search',
+      text: 'Looking for remote internships and roles for 2027 in cloud security, backend and Web3 infrastructure, plus Web3 community and ecosystem work.',
+    },
+    { icon: 'Server', text: 'Running testnet and AI-compute nodes on Linux VPSs.' },
+    { icon: 'GraduationCap', text: 'Starting semester 6 of my B.Tech at Sandip University.' },
+  ],
+};
+
 export type Social = {
   id: string;
   label: string;

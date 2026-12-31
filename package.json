@@ -11,8 +11,7 @@
     "check": "astro check",
     "og": "node scripts/make-images.mjs",
     "mirror-legacy": "python scripts/mirror_legacy.py",
-    "preview:cf": "npx wrangler@4 pages dev dist",
-    "deploy": "npx wrangler@4 pages deploy dist"
+    "preview:cf": "npx wrangler@4 pages dev dist"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import SectionHeader from './SectionHeader.astro';
-import { profile } from '../data/profile';
+import { profile, now } from '../data/profile';
 
 const glance = [
   { k: 'Based in', v: `Nashik, India · ${profile.timezone}` },
@@ -10,12 +10,6 @@ const glance = [
   { k: 'Focus', v: 'Cloud security · Web3 infrastructure · AI agents' },
   { k: 'Languages', v: 'English, Hindi' },
   { k: 'Works', v: 'Remote, or on-site in Nashik' },
-];
-
-const now = [
-  { icon: 'Search', text: 'Looking for remote internships and roles for 2027 in cloud security, backend and Web3 infrastructure, plus Web3 community and ecosystem work.' },
-  { icon: 'Server', text: 'Running testnet nodes and writing #ChainSeSamjho explainers.' },
-  { icon: 'BadgeCheck', text: 'Working through cloud and security certifications over the winter break.' },
 ];
 ---
 
@@ -37,10 +31,6 @@ const now = [
           a pull request only after its patch passes the tests in a locked-down Docker sandbox. QuantMesh charges only after
           every agent has answered, then settles on-chain with a receipt.
         </p>
-        <p>
-          I also write <strong>#ChainSeSamjho</strong>, plain-language breakdowns of Web3 security incidents and market
-          infrastructure.
-        </p>
       </div>
     </div>
 
@@ -59,10 +49,10 @@ const now = [
         </dl>
       </div>
       <div class="card now reveal" data-spotlight>
-        <h3 class="mini-title"><span class="dot-live"></span> Now · Winter 2026</h3>
+        <h3 class="mini-title"><span class="dot-live"></span> Now · {now.label}</h3>
         <ul>
           {
-            now.map((item) => (
+            now.items.map((item) => (
               <li>
                 <Icon name={item.icon} size={16} class="now-icon" />
                 <span>{item.text}</span>

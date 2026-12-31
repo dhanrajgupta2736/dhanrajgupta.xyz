@@ -2,7 +2,7 @@
 import Icon from './Icon.astro';
 import Mark from './Mark.astro';
 import SectionHeader from './SectionHeader.astro';
-import { networks, nodeDuties, cryptoStats, writing } from '../data/onchain';
+import { networks, nodeDuties, cryptoStats } from '../data/onchain';
 
 // Node positions on the map, in percent of the square.
 const spots = [
@@ -70,43 +70,6 @@ const mapLabel = `Networks I've operated nodes on: ${networks.map((n) => n.name)
           }
         </dl>
       </div>
-    </div>
-
-    <div class="card writing reveal" data-spotlight>
-      <div class="w-intro">
-        <p class="w-tag serif">{writing.tag}</p>
-        <p class="w-blurb">{writing.blurb}</p>
-        <div class="w-ctas">
-          <a class="btn btn-sm btn-ghost" href={writing.linkedin} target="_blank" rel="noopener">
-            <Icon name="custom:linkedin" size={14} /> Read on LinkedIn
-            <Icon name="ArrowUpRight" size={14} class="icon-arrow" />
-          </a>
-          <a class="btn btn-sm btn-ghost" href={writing.x} target="_blank" rel="noopener">
-            <Icon name="si:x" size={13} /> Follow on X
-            <Icon name="ArrowUpRight" size={14} class="icon-arrow" />
-          </a>
-        </div>
-      </div>
-      <ul class="w-posts">
-        {
-          writing.posts.map((post) =>
-            post.href ? (
-              <li>
-                <a class="post" href={post.href} target="_blank" rel="noopener">
-                  <span class="topic mono">{post.topic}</span>
-                  <span class="ptitle">{post.title}</span>
-                  <Icon name="ArrowUpRight" size={16} class="parrow" />
-                </a>
-              </li>
-            ) : (
-              <li class="post">
-                <span class="topic mono">{post.topic}</span>
-                <span class="ptitle">{post.title}</span>
-              </li>
-            ),
-          )
-        }
-      </ul>
     </div>
   </div>
 </section>
@@ -336,83 +299,8 @@ const mapLabel = `Networks I've operated nodes on: ${networks.map((n) => n.name)
     color: var(--btc);
   }
 
-  /* Writing */
-  .writing {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: clamp(24px, 4vw, 56px);
-    margin-top: 16px;
-    padding: clamp(24px, 3.5vw, 40px);
-  }
-
-  .w-tag {
-    color: var(--text);
-    font-size: clamp(2rem, 3.6vw, 2.9rem);
-    line-height: 1;
-  }
-
-  .w-blurb {
-    margin-top: 14px;
-    max-width: 420px;
-  }
-
-  .w-ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 24px;
-  }
-
-  .w-posts {
-    display: grid;
-    align-content: center;
-  }
-
-  .w-posts > li + li {
-    border-top: 1px solid var(--line);
-  }
-
-  .post {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 16px;
-    padding: 16px 0;
-  }
-
-  .topic {
-    grid-column: 1;
-    color: var(--mint);
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .ptitle {
-    grid-column: 1;
-    color: var(--text);
-    font-size: 1.05rem;
-    font-weight: 500;
-    letter-spacing: -0.015em;
-  }
-
-  a.post :global(.parrow) {
-    grid-row: 1 / span 2;
-    grid-column: 2;
-    align-self: center;
-    color: var(--text-3);
-    transition:
-      transform 0.25s var(--ease),
-      color 0.25s;
-  }
-
-  a.post:hover :global(.parrow) {
-    color: var(--mint);
-    transform: translate(2px, -2px);
-  }
-
   @media (max-width: 960px) {
-    .oc-grid,
-    .writing {
+    .oc-grid {
       grid-template-columns: minmax(0, 1fr);
     }
 
