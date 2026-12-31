@@ -1,0 +1,115 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Toggle light / dark">
+  <span class="tt-track" aria-hidden="true">
+    <span class="tt-icon tt-sun"><Icon name="Sun" size={14} strokeWidth={2.2} /></span>
+    <span class="tt-icon tt-moon"><Icon name="Moon" size={14} strokeWidth={2.2} /></span>
+    <span class="tt-knob">
+      <span class="tt-stars"><i></i><i></i><i></i></span>
+    </span>
+  </span>
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .tt-track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 64px;
+    height: 34px;
+    padding: 0 9px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: linear-gradient(120deg, #ffe7a3, #ffc1dc);
+    box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.08);
+    transition:
+      background 0.5s var(--ease),
+      border-color 0.3s;
+  }
+
+  :root[data-theme='dark'] .tt-track {
+    background: linear-gradient(120deg, #241c58, #3b1e5c);
+  }
+
+  .tt-icon {
+    display: grid;
+    place-items: center;
+    color: #b45309;
+  }
+
+  .tt-moon {
+    color: #c4b5fd;
+  }
+
+  .tt-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 26px;
+    height: 26px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff7cc, #ffcd3c 60%, #ff8a3d);
+    box-shadow:
+      0 2px 8px rgb(255 138 61 / 0.55),
+      inset 0 -2px 4px rgb(0 0 0 / 0.08);
+    transition:
+      transform 0.55s var(--spring),
+      background 0.5s var(--ease),
+      box-shadow 0.5s;
+  }
+
+  :root[data-theme='dark'] .tt-knob {
+    background: radial-gradient(circle at 35% 30%, #ffffff, #d9d3ff 55%, #a99bff);
+    box-shadow:
+      0 2px 10px rgb(169 155 255 / 0.6),
+      inset -5px -2px 0 rgb(124 92 255 / 0.35);
+    transform: translateX(30px) rotate(-30deg);
+  }
+
+  .tt-stars i {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: rgb(124 92 255 / 0.5);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .tt-stars i:nth-child(1) {
+    top: 7px;
+    left: 8px;
+  }
+
+  .tt-stars i:nth-child(2) {
+    top: 14px;
+    left: 15px;
+    width: 4px;
+    height: 4px;
+  }
+
+  .tt-stars i:nth-child(3) {
+    top: 18px;
+    left: 7px;
+  }
+
+  :root[data-theme='dark'] .tt-stars i {
+    opacity: 1;
+  }
+
+  .theme-toggle:hover .tt-knob {
+    filter: brightness(1.05);
+  }
+</style>

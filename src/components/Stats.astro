@@ -1,0 +1,138 @@
+---
+// Count-up numbers. Values are the real figures used across the site.
+const stats = [
+  { value: 10, prefix: '', suffix: '', label: 'builds shipped in 2026', tone: 'violet' },
+  { value: 4, prefix: '', suffix: '', label: 'blockchain networks operated', tone: 'pink' },
+  { value: 35, prefix: 'Top ', suffix: '', label: "AlgoVerse'26 hackathon", tone: 'orange' },
+  { value: 8.1, prefix: '', suffix: '', label: 'CGPA, B.Tech CSE', tone: 'teal', decimals: 1 },
+  { value: 2020, prefix: '', suffix: '', label: 'on-chain since', tone: 'yellow', plain: true },
+];
+---
+
+<section class="stats" aria-label="Numbers">
+  <div class="container">
+    <ul class="grid">
+      {
+        stats.map((s) => (
+          <li class:list={['stat', `t-${s.tone}`]} data-reveal>
+            <p class="num">
+              {s.prefix}
+              <span
+                data-count={s.value}
+                data-decimals={s.decimals ?? 0}
+                data-plain={s.plain ? '1' : undefined}
+              >
+                {s.decimals ? s.value.toFixed(s.decimals) : s.value}
+              </span>
+              {s.suffix}
+            </p>
+            <p class="label">{s.label}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .stats {
+    position: relative;
+    padding-block: clamp(36px, 5vw, 56px) clamp(20px, 3vw, 32px);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .stat {
+    position: relative;
+    overflow: hidden;
+    padding: 22px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.4s var(--spring);
+  }
+
+  .stat:hover {
+    transform: translateY(-4px) rotate(-1deg);
+  }
+
+  .stat::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: var(--c);
+    opacity: 0.18;
+    filter: blur(10px);
+  }
+
+  .num {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.4vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    background: var(--g);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .label {
+    margin-top: 8px;
+    color: var(--text-2);
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .t-violet {
+    --c: var(--violet);
+    --g: linear-gradient(120deg, #7c5cff, #b04dff);
+  }
+
+  .t-pink {
+    --c: var(--pink);
+    --g: linear-gradient(120deg, #ff4fa3, #ff7a59);
+  }
+
+  .t-orange {
+    --c: var(--orange);
+    --g: linear-gradient(120deg, #ff8a3d, #ffb000);
+  }
+
+  .t-teal {
+    --c: var(--teal);
+    --g: linear-gradient(120deg, #14d1bd, #3d8bff);
+  }
+
+  .t-yellow {
+    --c: var(--yellow);
+    --g: linear-gradient(120deg, #f7931a, #ffcd3c);
+  }
+
+  @media (max-width: 1020px) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stat:last-child {
+      grid-column: span 2;
+    }
+  }
+</style>

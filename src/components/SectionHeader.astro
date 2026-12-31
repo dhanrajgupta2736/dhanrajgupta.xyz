@@ -3,16 +3,16 @@ interface Props {
   index: string;
   kicker: string;
   titleId?: string;
+  center?: boolean;
 }
 
-const { index, kicker, titleId } = Astro.props;
+const { index, kicker, titleId, center = false } = Astro.props;
 const hasSub = Astro.slots.has('default');
 ---
 
-<header class="sh reveal">
+<header class:list={['sh', { 'sh-center': center }]} data-reveal>
   <p class="sh-kicker">
     <span class="idx">{index}</span>
-    <span class="bar" aria-hidden="true"></span>
     <span>{kicker}</span>
   </p>
   <h2 class="sh-title" id={titleId}><slot name="title" /></h2>

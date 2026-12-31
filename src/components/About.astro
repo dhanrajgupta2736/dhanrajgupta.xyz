@@ -3,152 +3,555 @@ import Icon from './Icon.astro';
 import SectionHeader from './SectionHeader.astro';
 import { profile, now } from '../data/profile';
 
-const glance = [
-  { k: 'Based in', v: `Nashik, India · ${profile.timezone}` },
-  { k: 'Studying', v: `${profile.education.degree}, ${profile.education.years}` },
-  { k: 'CGPA', v: profile.education.cgpa },
-  { k: 'Focus', v: 'Cloud security · Web3 infrastructure · AI agents' },
-  { k: 'Languages', v: 'English, Hindi' },
-  { k: 'Works', v: 'Remote, or on-site in Nashik' },
+const cgpa = Number(profile.education.cgpa);
+const circumference = 2 * Math.PI * 46;
+const offset = circumference * (1 - cgpa / 10);
+
+const focus = [
+  { icon: 'ShieldCheck', text: 'Cloud security', tone: 'teal' },
+  { icon: 'Blocks', text: 'Web3 infrastructure', tone: 'violet' },
+  { icon: 'Bot', text: 'AI agents', tone: 'pink' },
+  { icon: 'Server', text: 'Node operations', tone: 'orange' },
+  { icon: 'Zap', text: 'Serverless', tone: 'yellow' },
 ];
 ---
 
 <section id="about" class="section about" aria-labelledby="about-title">
-  <div class="container about-grid">
-    <div class="about-copy">
-      <SectionHeader index="01" kicker="About" titleId="about-title">
-        <Fragment slot="title">Cloud security by degree, <span class="serif accent-text nowrap">crypto-native</span> since 2020.</Fragment>
-      </SectionHeader>
-      <div class="prose reveal">
+  <div class="container">
+    <SectionHeader index="01" kicker="About me" titleId="about-title">
+      <Fragment slot="title">Cloud security by degree, <span class="prism-text nowrap">crypto-native</span> since 2020.</Fragment>
+    </SectionHeader>
+
+    <div class="bento">
+      <article class="card b-bio" data-reveal>
+        <span class="bio-glow" aria-hidden="true"></span>
+        <p class="bio-lead">
+          I'm Dhanraj, a third-year Computer Science student at <mark class="m-violet">Sandip University</mark> in Nashik,
+          specializing in Cloud Technology &amp; Information Security.
+        </p>
         <p>
-          I'm Dhanraj, a third-year Computer Science student at <strong>Sandip University</strong> in Nashik, specializing in
-          Cloud Technology &amp; Information Security. I've been in crypto since 2020, and since 2024 I've run validator and
-          AI-compute nodes for <strong>Gensyn, 0G, Aztec and Ritual</strong> on Linux VPSs.
+          I've been in crypto since 2020, and since 2024 I've run validator and AI-compute nodes for
+          <strong>Gensyn, 0G, Aztec and Ritual</strong> on Linux VPSs.
         </p>
         <p>
           In 2026 I shipped ten hackathon and challenge builds across AWS, Oracle Cloud, Google Cloud, Algorand and
-          Avalanche. My favorite ones follow the same rule: <strong>don't trust the output, verify it.</strong> VASUKI opens
-          a pull request only after its patch passes the tests in a locked-down Docker sandbox. QuantMesh charges only after
-          every agent has answered, then settles on-chain with a receipt.
+          Avalanche. My favorite ones follow one rule: <mark class="m-pink">don't trust the output, verify it.</mark> VASUKI
+          opens a pull request only after its patch passes the tests in a locked-down Docker sandbox. QuantMesh charges only
+          after every agent has answered, then settles on-chain with a receipt.
         </p>
-      </div>
-    </div>
+      </article>
 
-    <aside class="about-side" aria-label="Quick facts">
-      <div class="card glance reveal" data-spotlight>
-        <h3 class="mini-title"><Icon name="ScanLine" size={14} /> At a glance</h3>
-        <dl>
+      <article class="card b-loc" data-reveal>
+        <div class="radar" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
+        <p class="mini-title"><Icon name="MapPin" size={13} /> Based in</p>
+        <p class="big">Nashik, India</p>
+        <p class="small">
+          <time class="mono" data-clock>IST</time> local time · {profile.timezone}
+        </p>
+        <p class="small">Remote, or on-site in Nashik</p>
+      </article>
+
+      <article class="card b-edu" data-reveal>
+        <p class="mini-title"><Icon name="GraduationCap" size={13} /> Studying</p>
+        <div class="edu-row">
+          <svg class="cgpa" viewBox="0 0 108 108" role="img" aria-label={`CGPA ${profile.education.cgpa} out of 10`}>
+            <defs>
+              <linearGradient id="cgpa-g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#14d1bd"></stop>
+                <stop offset="0.5" stop-color="#7c5cff"></stop>
+                <stop offset="1" stop-color="#ff4fa3"></stop>
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="54" cy="54" r="46"></circle>
+            <circle
+              class="ring-fg"
+              cx="54"
+              cy="54"
+              r="46"
+              stroke-dasharray={circumference.toFixed(2)}
+              stroke-dashoffset={offset.toFixed(2)}
+              data-full={circumference.toFixed(2)}
+            ></circle>
+            <text x="54" y="52" text-anchor="middle" class="cgpa-num">{profile.education.cgpa}</text>
+            <text x="54" y="70" text-anchor="middle" class="cgpa-lbl">CGPA</text>
+          </svg>
+          <div>
+            <p class="big sm">B.Tech CSE</p>
+            <p class="small">Cloud Technology &amp; Information Security</p>
+            <p class="small mono">{profile.education.years}</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card b-coin" data-reveal>
+        <div class="coin-stage" aria-hidden="true">
+          <div class="coin">
+            <span class="face front">₿</span>
+            <span class="face back">Ξ</span>
+          </div>
+        </div>
+        <p class="big">Since 2020</p>
+        <p class="small">BTC &amp; ETH, spot and perps, 50+ testnet campaigns</p>
+      </article>
+
+      <article class="card b-lang" data-reveal>
+        <p class="mini-title"><Icon name="Languages" size={13} /> Languages</p>
+        <p class="hello-swap" aria-hidden="true">
+          <span>Hello!</span>
+          <span lang="hi">नमस्ते!</span>
+        </p>
+        <p class="small">English &amp; Hindi</p>
+      </article>
+
+      <article class="card b-now" data-reveal>
+        <p class="mini-title"><span class="live-dot"></span> Now · {now.label}</p>
+        <ul class="now-list">
           {
-            glance.map((row) => (
-              <div class="row">
-                <dt>{row.k}</dt>
-                <dd>{row.v}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
-      <div class="card now reveal" data-spotlight>
-        <h3 class="mini-title"><span class="dot-live"></span> Now · {now.label}</h3>
-        <ul>
-          {
-            now.items.map((item) => (
-              <li>
-                <Icon name={item.icon} size={16} class="now-icon" />
+            now.items.map((item, i) => (
+              <li class={`n${i + 1}`}>
+                <span class="n-icon">
+                  <Icon name={item.icon} size={16} strokeWidth={2.1} />
+                </span>
                 <span>{item.text}</span>
               </li>
             ))
           }
         </ul>
-      </div>
-    </aside>
+      </article>
+
+      <article class="card b-focus" data-reveal>
+        <p class="mini-title"><Icon name="Crosshair" size={13} /> Focus</p>
+        <ul class="focus">
+          {
+            focus.map((f) => (
+              <li class={`f-${f.tone}`}>
+                <Icon name={f.icon} size={15} strokeWidth={2.1} />
+                {f.text}
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+    </div>
   </div>
 </section>
 
 <style>
-  .about-grid {
+  .bento {
     display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-    align-items: start;
-    gap: clamp(40px, 6vw, 96px);
-  }
-
-  .prose {
-    display: grid;
-    gap: 20px;
-    max-width: 640px;
-    font-size: 1.0625rem;
-    line-height: 1.8;
-  }
-
-  .prose strong {
-    color: var(--text);
-    font-weight: 600;
-  }
-
-  .about-side {
-    position: sticky;
-    top: 100px;
-    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(150px, auto);
     gap: 16px;
   }
 
-  .glance,
-  .now {
+  .bento .card {
     padding: 24px;
+    overflow: hidden;
+    transition:
+      transform 0.45s var(--spring),
+      box-shadow 0.35s;
   }
 
-  .row {
+  .bento .card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow);
+  }
+
+  .b-bio {
+    grid-column: span 2;
+    grid-row: span 2;
     display: grid;
-    grid-template-columns: 96px minmax(0, 1fr);
+    align-content: start;
     gap: 16px;
-    padding: 11px 0;
-    border-top: 1px solid var(--line);
-    font-size: 0.9rem;
+    padding: clamp(24px, 3vw, 34px) !important;
+    font-size: 1.02rem;
+    line-height: 1.75;
   }
 
-  .row:first-child {
-    padding-top: 0;
-    border-top: 0;
+  .bio-glow {
+    position: absolute;
+    right: -80px;
+    bottom: -80px;
+    z-index: -1;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: var(--prism);
+    opacity: 0.16;
+    filter: blur(30px);
   }
 
-  .row:last-child {
-    padding-bottom: 0;
+  .bio-lead {
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2vw, 1.6rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
   }
 
-  dt {
-    color: var(--text-3);
-  }
-
-  dd {
+  .b-bio strong {
     color: var(--text);
   }
 
-  .now ul {
-    display: grid;
-    gap: 14px;
+  mark {
+    padding: 0 0.18em;
+    border-radius: 0.3em;
+    color: var(--text);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
-  .now li {
+  .m-violet {
+    background: rgb(var(--violet-rgb) / 0.2);
+  }
+
+  .m-pink {
+    background: rgb(var(--pink-rgb) / 0.2);
+    font-weight: 700;
+  }
+
+  .big {
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .big.sm {
+    font-size: 1.3rem;
+  }
+
+  .small {
+    margin-top: 6px;
+    color: var(--text-2);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  /* location */
+  .b-loc {
+    background:
+      radial-gradient(140% 100% at 100% 0%, rgb(var(--teal-rgb) / 0.2), transparent 60%),
+      var(--surface) !important;
+  }
+
+  .radar {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 54px;
+    height: 54px;
+  }
+
+  .radar i {
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid rgb(var(--teal-rgb) / 0.6);
+    border-radius: 50%;
+    animation: radar 2.8s var(--ease) infinite;
+  }
+
+  .radar i:nth-child(2) {
+    animation-delay: 0.9s;
+  }
+
+  .radar i:nth-child(3) {
+    animation-delay: 1.8s;
+  }
+
+  .radar span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 14px var(--teal);
+  }
+
+  @keyframes radar {
+    from {
+      opacity: 1;
+      transform: scale(0.2);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1);
+    }
+  }
+
+  /* education */
+  .b-edu {
+    background:
+      radial-gradient(140% 100% at 0% 100%, rgb(var(--violet-rgb) / 0.18), transparent 60%),
+      var(--surface) !important;
+  }
+
+  .edu-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .cgpa {
+    flex: none;
+    width: 96px;
+    height: 96px;
+  }
+
+  .ring-bg,
+  .ring-fg {
+    fill: none;
+    stroke-width: 10;
+  }
+
+  .ring-bg {
+    stroke: var(--surface-3);
+  }
+
+  .ring-fg {
+    stroke: url(#cgpa-g);
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 54px 54px;
+    transition: stroke-dashoffset 1.8s var(--ease-out) 0.2s;
+  }
+
+  .anim .b-edu:not(.is-in) .ring-fg {
+    stroke-dashoffset: 289.03;
+  }
+
+  .cgpa-num {
+    fill: var(--text);
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 800;
+  }
+
+  .cgpa-lbl {
+    fill: var(--text-3);
+    font: 600 10px var(--font-mono);
+    letter-spacing: 0.12em;
+  }
+
+  /* coin */
+  .b-coin {
     display: grid;
-    grid-template-columns: 18px minmax(0, 1fr);
+    align-content: end;
+    background:
+      radial-gradient(120% 100% at 100% 0%, rgb(var(--btc-rgb) / 0.22), transparent 60%),
+      var(--surface) !important;
+  }
+
+  .coin-stage {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    perspective: 400px;
+  }
+
+  .coin {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    transform-style: preserve-3d;
+    animation: coin 4.5s linear infinite;
+  }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 34px;
+    font-weight: 800;
+    backface-visibility: hidden;
+    box-shadow:
+      inset 0 0 0 4px rgb(255 255 255 / 0.35),
+      inset 0 -6px 10px rgb(0 0 0 / 0.15);
+  }
+
+  .front {
+    background: radial-gradient(circle at 35% 30%, #ffd08a, #f7931a 60%, #c66e00);
+  }
+
+  .back {
+    background: radial-gradient(circle at 35% 30%, #b6a8ff, #6a56e8 60%, #3f2fb0);
+    transform: rotateY(180deg);
+  }
+
+  @keyframes coin {
+    to {
+      transform: rotateY(360deg);
+    }
+  }
+
+  .b-coin .big {
+    margin-top: 56px;
+  }
+
+  /* languages */
+  .b-lang {
+    background:
+      radial-gradient(120% 100% at 0% 0%, rgb(var(--pink-rgb) / 0.18), transparent 60%),
+      var(--surface) !important;
+  }
+
+  .hello-swap {
+    position: relative;
+    height: 2.1rem;
+    overflow: hidden;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 2.1rem;
+  }
+
+  .hello-swap span {
+    position: absolute;
+    inset: 0;
+    animation: swap 6s var(--ease) infinite;
+  }
+
+  .hello-swap span:nth-child(2) {
+    animation-delay: -3s;
+    background: var(--sunset);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  @keyframes swap {
+    0%,
+    40% {
+      opacity: 1;
+      transform: none;
+    }
+    50%,
+    90% {
+      opacity: 0;
+      transform: translateY(-100%);
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* now */
+  .b-now {
+    grid-column: span 2;
+  }
+
+  .now-list {
+    display: grid;
     gap: 12px;
-    font-size: 0.9rem;
-    line-height: 1.6;
   }
 
-  .now li :global(.now-icon) {
-    margin-top: 3px;
-    color: var(--mint);
+  .now-list li {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    color: var(--text);
+    font-size: 0.93rem;
+    font-weight: 500;
+    line-height: 1.5;
   }
 
-  @media (max-width: 960px) {
-    .about-grid {
+  .n-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    color: #fff;
+  }
+
+  .n1 .n-icon {
+    background: linear-gradient(135deg, #7c5cff, #b04dff);
+  }
+
+  .n2 .n-icon {
+    background: linear-gradient(135deg, #14d1bd, #3d8bff);
+  }
+
+  .n3 .n-icon {
+    background: linear-gradient(135deg, #ff8a3d, #ff4fa3);
+  }
+
+  /* focus */
+  .b-focus {
+    grid-column: span 2;
+  }
+
+  .focus {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .focus li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 0.92rem;
+    font-weight: 700;
+    transition: transform 0.35s var(--spring);
+  }
+
+  .focus li:hover {
+    transform: translateY(-3px) rotate(-2deg);
+  }
+
+  .f-teal {
+    background: linear-gradient(135deg, #14d1bd, #0ea5a0);
+  }
+
+  .f-violet {
+    background: linear-gradient(135deg, #8b6cff, #6a45ff);
+  }
+
+  .f-pink {
+    background: linear-gradient(135deg, #ff6fb4, #ff3d8f);
+  }
+
+  .f-orange {
+    background: linear-gradient(135deg, #ffa05e, #ff7a1a);
+  }
+
+  .f-yellow {
+    background: linear-gradient(135deg, #ffd84d, #ffb000);
+    color: #3b2a00 !important;
+  }
+
+  @media (max-width: 1020px) {
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .bento {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .about-side {
-      position: static;
+    .b-bio,
+    .b-now,
+    .b-focus {
+      grid-column: auto;
+      grid-row: auto;
     }
   }
 </style>

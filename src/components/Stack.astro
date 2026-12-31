@@ -1,23 +1,62 @@
 ---
 import Icon from './Icon.astro';
 import SectionHeader from './SectionHeader.astro';
-import { stack } from '../data/stack';
+import { stack, type StackItem } from '../data/stack';
+
+// Unique items across all groups, split into three marquee rows.
+const seen = new Set<string>();
+const all: StackItem[] = [];
+for (const group of stack) {
+  for (const item of group.items) {
+    if (!seen.has(item.name)) {
+      seen.add(item.name);
+      all.push(item);
+    }
+  }
+}
+const third = Math.ceil(all.length / 3);
+const rows = [all.slice(0, third), all.slice(third, third * 2), all.slice(third * 2)];
+const tones = ['violet', 'pink', 'orange', 'teal', 'blue', 'yellow', 'green'];
+const groupTones = ['blue', 'violet', 'pink', 'teal', 'orange', 'yellow'];
 ---
 
-<section id="skills" class="section stack section-divider" aria-labelledby="skills-title">
+<section id="skills" class="section stack" aria-labelledby="skills-title">
   <div class="container">
-    <SectionHeader index="04" kicker="Stack" titleId="skills-title">
-      <Fragment slot="title">What I build <span class="serif accent-text">with.</span></Fragment>
+    <SectionHeader index="04" kicker="Stack" titleId="skills-title" center>
+      <Fragment slot="title">What I build <span class="prism-text">with.</span></Fragment>
       The tools behind the projects above, grouped by where they sit in a system.
     </SectionHeader>
+  </div>
 
-    <div class="bento">
+  <div class="rows" aria-hidden="true">
+    {
+      rows.map((row, r) => (
+        <div class:list={['row', `row-${r + 1}`]}>
+          {[0, 1].map(() => (
+            <ul class="track">
+              {row.map((item, i) => (
+                <li class={`p-${tones[(i + r * 2) % tones.length]}`}>
+                  <span class="p-icon">
+                    <Icon name={item.icon} size={18} />
+                  </span>
+                  {item.name}
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="container">
+    <div class="groups">
       {
-        stack.map((group) => (
-          <article class:list={['card group reveal', `g-${group.id}`]} data-spotlight aria-labelledby={`stack-${group.id}`}>
+        stack.map((group, gi) => (
+          <article class:list={['group', `g-${groupTones[gi % groupTones.length]}`]} data-reveal aria-labelledby={`stack-${group.id}`}>
             <header class="g-head">
               <span class="g-icon">
-                <Icon name={group.icon} size={18} />
+                <Icon name={group.icon} size={20} strokeWidth={2.1} />
               </span>
               <div>
                 <h3 id={`stack-${group.id}`}>{group.title}</h3>
@@ -25,10 +64,10 @@ import { stack } from '../data/stack';
               </div>
             </header>
             {group.items.some((item) => item.detail) ? (
-              <ul class="rows">
+              <ul class="g-rows">
                 {group.items.map((item) => (
                   <li>
-                    <Icon name={item.icon} size={17} />
+                    <Icon name={item.icon} size={16} />
                     <span class="name">{item.name}</span>
                     {item.detail && <span class="detail mono">{item.detail}</span>}
                   </li>
@@ -37,7 +76,7 @@ import { stack } from '../data/stack';
             ) : (
               <ul class="chips">
                 {group.items.map((item) => (
-                  <li class="chip">
+                  <li>
                     <Icon name={item.icon} size={15} />
                     {item.name}
                   </li>
@@ -52,44 +91,175 @@ import { stack } from '../data/stack';
 </section>
 
 <style>
-  .bento {
+  .rows {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: clamp(48px, 6vw, 72px);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+
+  .row {
+    display: flex;
+  }
+
+  .track {
+    display: flex;
+    flex: none;
+    gap: 14px;
+    padding-right: 14px;
+    animation: marquee 46s linear infinite;
+  }
+
+  .row-2 .track {
+    animation-name: marquee-rev;
+    animation-duration: 52s;
+  }
+
+  .row-3 .track {
+    animation-duration: 40s;
+  }
+
+  .rows:hover .track {
+    animation-play-state: paused;
+  }
+
+  .track li {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 58px;
+    padding: 0 22px 0 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .p-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    color: #fff;
+  }
+
+  .p-violet .p-icon {
+    background: linear-gradient(135deg, #a993ff, #6a45ff);
+  }
+
+  .p-pink .p-icon {
+    background: linear-gradient(135deg, #ff8ac4, #ff3d8f);
+  }
+
+  .p-orange .p-icon {
+    background: linear-gradient(135deg, #ffb070, #ff7a1a);
+  }
+
+  .p-teal .p-icon {
+    background: linear-gradient(135deg, #5ff0df, #0eb3a3);
+  }
+
+  .p-blue .p-icon {
+    background: linear-gradient(135deg, #7cc4ff, #2f7bff);
+  }
+
+  .p-yellow .p-icon {
+    background: linear-gradient(135deg, #ffe066, #ffb000);
+    color: #3b2a00;
+  }
+
+  .p-green .p-icon {
+    background: linear-gradient(135deg, #6ff5b8, #13b874);
+  }
+
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
   }
 
   .group {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
+    --c: var(--violet);
+    --c-rgb: var(--violet-rgb);
+    position: relative;
+    overflow: hidden;
     padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background:
+      radial-gradient(120% 70% at 100% 0%, rgb(var(--c-rgb) / 0.14), transparent 60%),
+      var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform 0.45s var(--spring),
+      box-shadow 0.35s;
   }
 
-  .g-cloud,
-  .g-web3 {
-    grid-column: span 2;
+  .group:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 24px 50px -26px rgb(var(--c-rgb) / 0.55);
+  }
+
+  .g-blue {
+    --c: var(--blue);
+    --c-rgb: var(--blue-rgb);
+  }
+
+  .g-violet {
+    --c: var(--violet);
+    --c-rgb: var(--violet-rgb);
+  }
+
+  .g-pink {
+    --c: var(--pink);
+    --c-rgb: var(--pink-rgb);
+  }
+
+  .g-teal {
+    --c: var(--teal);
+    --c-rgb: var(--teal-rgb);
+  }
+
+  .g-orange {
+    --c: var(--orange);
+    --c-rgb: var(--orange-rgb);
+  }
+
+  .g-yellow {
+    --c: #f2a900;
+    --c-rgb: 242 169 0;
   }
 
   .g-head {
     display: flex;
     gap: 14px;
+    margin-bottom: 18px;
   }
 
   .g-icon {
     display: grid;
     flex: none;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    border: 1px solid rgb(var(--mint-rgb) / 0.25);
-    border-radius: 12px;
-    background: rgb(var(--mint-rgb) / 0.07);
-    color: var(--mint);
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--c);
+    color: #fff;
+    box-shadow: 0 10px 20px -8px rgb(var(--c-rgb) / 0.7);
   }
 
   .g-head h3 {
-    font-size: 1.08rem;
-    letter-spacing: -0.018em;
+    font-size: 1.16rem;
+    font-weight: 800;
   }
 
   .g-head p {
@@ -98,32 +268,31 @@ import { stack } from '../data/stack';
     font-size: 0.86rem;
   }
 
-  .rows {
+  .g-rows {
     display: grid;
   }
 
-  .rows li {
+  .g-rows li {
     display: grid;
-    grid-template-columns: 22px auto minmax(0, 1fr);
+    grid-template-columns: 20px minmax(0, 1fr);
     align-items: center;
-    gap: 12px;
-    padding: 10px 0;
-    border-top: 1px solid var(--line);
+    column-gap: 10px;
+    padding: 9px 0;
+    border-top: 1px dashed var(--line-2);
     color: var(--text);
-    font-size: 0.93rem;
+    font-size: 0.92rem;
+    font-weight: 600;
   }
 
-  .rows li :global(.icon) {
-    color: var(--text-2);
+  .g-rows li :global(.icon) {
+    color: var(--c);
   }
 
   .detail {
-    overflow: hidden;
+    grid-column: 2;
     color: var(--text-3);
-    font-size: 0.74rem;
-    text-align: right;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: 0.7rem;
+    font-weight: 500;
   }
 
   .chips {
@@ -132,56 +301,51 @@ import { stack } from '../data/stack';
     gap: 8px;
   }
 
-  .chip {
+  .chips li {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     height: 34px;
     padding: 0 12px;
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: rgb(255 255 255 / 0.025);
+    background: var(--surface-2);
     color: var(--text);
-    font-size: 0.86rem;
+    font-size: 0.85rem;
+    font-weight: 600;
     transition:
       border-color 0.2s,
-      background-color 0.2s;
+      transform 0.3s var(--spring);
   }
 
-  .chip:hover {
-    border-color: var(--line-3);
-    background: rgb(255 255 255 / 0.05);
+  .chips li:hover {
+    border-color: rgb(var(--c-rgb) / 0.5);
+    transform: translateY(-2px);
   }
 
-  .chip :global(.icon) {
-    color: var(--text-2);
+  .chips li :global(.icon) {
+    color: var(--c);
   }
 
   @media (max-width: 1020px) {
-    .bento {
+    .groups {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   @media (max-width: 640px) {
-    .bento {
+    .groups {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .g-cloud,
-    .g-web3 {
-      grid-column: auto;
+    .track li {
+      height: 50px;
+      font-size: 1rem;
     }
 
-    .rows li {
-      grid-template-columns: 22px minmax(0, 1fr);
-    }
-
-    .detail {
-      grid-column: 2;
-      margin-top: -8px;
-      text-align: left;
-      white-space: normal;
+    .p-icon {
+      width: 36px;
+      height: 36px;
     }
   }
 </style>

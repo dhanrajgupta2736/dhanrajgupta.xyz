@@ -4,7 +4,7 @@ import Schedule from './Schedule.astro';
 // Deployed resources for pump-short-scanner, as listed in its README.
 ---
 
-<figure class="infra">
+<figure class="infra panel-dark">
   <div class="bar" aria-hidden="true">
     <span class="dots"><i></i><i></i><i></i></span>
     <span class="title mono">aws · ap-south-1 (Mumbai)</span>
@@ -56,10 +56,10 @@ import Schedule from './Schedule.astro';
   .infra {
     overflow: hidden;
     border: 1px solid var(--line-2);
-    border-radius: 14px;
+    border-radius: 16px;
     background:
-      radial-gradient(120% 80% at 100% 0%, rgb(var(--orange-rgb) / 0.08), transparent 60%),
-      #0c0e12;
+      radial-gradient(120% 80% at 100% 0%, rgb(var(--orange-rgb) / 0.16), transparent 60%),
+      #120d0a;
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.05),
       0 50px 100px -50px rgb(0 0 0 / 0.95);

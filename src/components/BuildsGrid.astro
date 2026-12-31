@@ -1,11 +1,19 @@
 ---
 import Icon from './Icon.astro';
-import { builds, buildCategories, type LinkKind } from '../data/projects';
+import { builds, buildCategories, type BuildCategory, type LinkKind } from '../data/projects';
 
 const labelFor = Object.fromEntries(buildCategories.map((c) => [c.id, c.label]));
 const counts = Object.fromEntries(
   buildCategories.map((c) => [c.id, builds.filter((b) => b.categories.includes(c.id)).length]),
 );
+
+const catIcon: Record<BuildCategory, string> = {
+  security: 'ShieldCheck',
+  web3: 'Blocks',
+  cloud: 'Cloud',
+  ai: 'Sparkles',
+  fullstack: 'Layers',
+};
 
 const linkIcon: Record<LinkKind, string> = {
   code: 'si:github',
@@ -18,16 +26,17 @@ const isExternal = (href: string) => href.startsWith('http');
 ---
 
 <div class="builds" aria-labelledby="builds-title">
-  <div class="builds-head reveal">
+  <div class="builds-head" data-reveal>
     <div>
-      <h3 class="builds-title" id="builds-title">More builds</h3>
+      <h3 class="builds-title" id="builds-title">More builds <span class="count-badge">{builds.length}</span></h3>
       <p class="builds-sub">Hackathon entries, coursework that went further, and tools I wrote for myself.</p>
     </div>
     <div class="filters" role="group" aria-label="Filter builds by category" data-filter-bar hidden>
-      <button type="button" aria-pressed="true" data-filter="all">All <span class="count mono">{builds.length}</span></button>
+      <button type="button" aria-pressed="true" data-filter="all">All</button>
       {
         buildCategories.map((c) => (
-          <button type="button" aria-pressed="false" data-filter={c.id}>
+          <button type="button" aria-pressed="false" data-filter={c.id} class={`fc-${c.id}`}>
+            <Icon name={catIcon[c.id]} size={14} strokeWidth={2.2} />
             {c.label} <span class="count mono">{counts[c.id]}</span>
           </button>
         ))
@@ -38,10 +47,15 @@ const isExternal = (href: string) => href.startsWith('http');
   <ul class="grid" data-builds>
     {
       builds.map((b) => (
-        <li class="build card reveal" data-tags={b.categories.join(' ')} data-spotlight>
-          <div class="top mono">
-            <span>{b.date}</span>
-            <span class="cats">{b.categories.map((c) => labelFor[c]).join(' · ')}</span>
+        <li class:list={['build', `cat-${b.categories[0]}`]} data-tags={b.categories.join(' ')} data-reveal>
+          <div class="top">
+            <span class="cat-icon">
+              <Icon name={catIcon[b.categories[0]]} size={18} strokeWidth={2.1} />
+            </span>
+            <span class="meta mono">
+              <span>{b.date}</span>
+              <span class="cats">{b.categories.map((c) => labelFor[c]).join(' · ')}</span>
+            </span>
           </div>
           <h4 class="title">{b.title}</h4>
           <p class="summary">{b.summary}</p>
@@ -71,7 +85,7 @@ const isExternal = (href: string) => href.startsWith('http');
 
 <style>
   .builds {
-    margin-top: clamp(72px, 9vw, 112px);
+    margin-top: clamp(80px, 10vw, 120px);
   }
 
   .builds-head {
@@ -84,106 +98,192 @@ const isExternal = (href: string) => href.startsWith('http');
   }
 
   .builds-title {
-    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
-    letter-spacing: -0.032em;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+    font-weight: 800;
+  }
+
+  .count-badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: 40px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--prism);
+    color: #fff;
+    font-size: 1rem;
+    letter-spacing: 0;
   }
 
   .builds-sub {
     margin-top: 8px;
-    color: var(--text-3);
-    font-size: 0.95rem;
+    color: var(--text-2);
   }
 
   .filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    padding: 4px;
+    gap: 6px;
+    padding: 5px;
     border: 1px solid var(--line);
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.02);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
   }
 
   .filters button {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    height: 34px;
-    padding: 0 14px;
+    gap: 7px;
+    height: 38px;
+    padding: 0 15px;
     border: 0;
     border-radius: 999px;
     background: transparent;
     color: var(--text-2);
-    font-size: 0.85rem;
-    font-weight: 500;
+    font-size: 0.86rem;
+    font-weight: 700;
     transition:
       color 0.2s,
-      background-color 0.2s;
+      background-color 0.25s,
+      transform 0.3s var(--spring);
   }
 
   .filters button:hover {
     color: var(--text);
+    background: var(--surface-2);
   }
 
   .filters button[aria-pressed='true'] {
-    background: var(--text);
-    color: #07080a;
+    background: var(--prism);
+    color: #fff;
+    box-shadow: 0 8px 18px -8px rgb(var(--pink-rgb) / 0.7);
   }
 
   .count {
     font-size: 0.68rem;
-    opacity: 0.6;
+    opacity: 0.7;
   }
 
   .grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    gap: 18px;
   }
 
   .build {
+    --c: var(--violet);
+    --c-rgb: var(--violet-rgb);
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 12px;
     padding: 22px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
     transition:
-      transform 0.35s var(--ease),
+      transform 0.45s var(--spring),
+      box-shadow 0.35s,
       border-color 0.35s;
   }
 
+  .build::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 5px;
+    background: linear-gradient(90deg, var(--c), rgb(var(--c-rgb) / 0.2));
+  }
+
+  .build::after {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    z-index: -1;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: var(--c);
+    opacity: 0;
+    filter: blur(30px);
+    transition: opacity 0.4s;
+  }
+
   .build:hover {
-    border-color: var(--line-2);
-    transform: translateY(-3px);
+    transform: translateY(-6px) rotate(-0.6deg);
+    border-color: rgb(var(--c-rgb) / 0.45);
+    box-shadow: 0 24px 50px -24px rgb(var(--c-rgb) / 0.6);
   }
 
-  .build:global(.is-in) {
-    animation: card-in 0.45s var(--ease-out) both;
+  .build:hover::after {
+    opacity: 0.22;
   }
 
-  @keyframes card-in {
-    from {
-      opacity: 0;
-      transform: translateY(10px) scale(0.985);
-    }
+  .cat-security {
+    --c: var(--teal);
+    --c-rgb: var(--teal-rgb);
+  }
+
+  .cat-web3 {
+    --c: var(--violet);
+    --c-rgb: var(--violet-rgb);
+  }
+
+  .cat-cloud {
+    --c: var(--blue);
+    --c-rgb: var(--blue-rgb);
+  }
+
+  .cat-ai {
+    --c: var(--pink);
+    --c-rgb: var(--pink-rgb);
+  }
+
+  .cat-fullstack {
+    --c: var(--orange);
+    --c-rgb: var(--orange-rgb);
   }
 
   .top {
     display: flex;
-    justify-content: space-between;
+    align-items: center;
     gap: 12px;
+    margin-top: 4px;
+  }
+
+  .cat-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    background: rgb(var(--c-rgb) / 0.14);
+    color: var(--c);
+  }
+
+  .meta {
+    display: grid;
     color: var(--text-3);
-    font-size: 0.72rem;
-    letter-spacing: 0.03em;
+    font-size: 0.7rem;
+    line-height: 1.4;
   }
 
   .cats {
-    color: var(--mint);
-    text-align: right;
+    color: var(--c);
+    font-weight: 600;
   }
 
   .title {
-    font-size: 1.22rem;
-    letter-spacing: -0.022em;
+    font-size: 1.3rem;
+    font-weight: 800;
   }
 
   .summary {
@@ -197,7 +297,7 @@ const isExternal = (href: string) => href.startsWith('http');
     flex-wrap: wrap;
     gap: 6px 16px;
     padding-top: 14px;
-    border-top: 1px solid var(--line);
+    border-top: 1px dashed var(--line-2);
   }
 
   .blink {
@@ -205,12 +305,12 @@ const isExternal = (href: string) => href.startsWith('http');
     align-items: center;
     gap: 6px;
     color: var(--text);
-    font-size: 0.84rem;
-    font-weight: 500;
+    font-size: 0.85rem;
+    font-weight: 700;
   }
 
   .blink:hover {
-    color: var(--mint);
+    color: var(--c);
   }
 
   .blink :global(.icon-arrow) {
@@ -234,7 +334,7 @@ const isExternal = (href: string) => href.startsWith('http');
     }
 
     .filters {
-      border-radius: 18px;
+      border-radius: 20px;
     }
   }
 </style>

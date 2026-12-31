@@ -26,10 +26,14 @@ const isExternal = (href: string) => href.startsWith('http');
     <div class="top">
       <div class="brand-col">
         <a class="brand" href={home ? '#main' : '/'}>
-          <Mark size={36} gid="mark-footer" />
-          <span>Dhanraj Gupta</span>
+          <Mark size={40} gid="mark-footer" />
+          <span>Dhanraj<span class="dot">.</span></span>
         </a>
         <p>Cloud security &amp; Web3 infrastructure.<br />Nashik, India.</p>
+        <a class="tech-link" href="https://dhanraj.tech" target="_blank" rel="noopener">
+          <Icon name="Orbit" size={16} /> Try the 3D version at dhanraj.tech
+          <Icon name="ArrowUpRight" size={14} />
+        </a>
       </div>
       <nav class="cols" aria-label="Footer">
         <div>
@@ -38,7 +42,7 @@ const isExternal = (href: string) => href.startsWith('http');
             {
               demos.map((d) => (
                 <li>
-                  <a class="link" href={d.href} target={isExternal(d.href) ? '_blank' : undefined} rel={isExternal(d.href) ? 'noopener' : undefined}>
+                  <a href={d.href} target={isExternal(d.href) ? '_blank' : undefined} rel={isExternal(d.href) ? 'noopener' : undefined}>
                     {d.label}
                   </a>
                 </li>
@@ -52,7 +56,7 @@ const isExternal = (href: string) => href.startsWith('http');
             {
               elsewhere.map((s) => (
                 <li>
-                  <a class="link" href={s.url} target="_blank" rel="noopener me">
+                  <a href={s.url} target="_blank" rel="noopener me">
                     {s.label}
                   </a>
                 </li>
@@ -63,15 +67,15 @@ const isExternal = (href: string) => href.startsWith('http');
         <div>
           <h2>More</h2>
           <ul>
-            <li><a class="link" href={profile.resume} target="_blank" rel="noopener">Résumé (PDF)</a></li>
-            <li><a class="link" href="/links">Exchanges &amp; wallets I use</a></li>
-            <li><a class="link" href={`mailto:${profile.email}`}>Email</a></li>
+            <li><a href={profile.resume} target="_blank" rel="noopener">Résumé (PDF)</a></li>
+            <li><a href="/links">Exchanges &amp; wallets I use</a></li>
+            <li><a href={`mailto:${profile.email}`}>Email</a></li>
           </ul>
         </div>
       </nav>
     </div>
 
-    <p class="wordmark" aria-hidden="true">Dhanraj Gupta</p>
+    <p class="wordmark" aria-hidden="true">dhanraj<span>.</span></p>
 
     <div class="bottom mono">
       <span>© {year} Dhanraj Gupta</span>
@@ -84,10 +88,11 @@ const isExternal = (href: string) => href.startsWith('http');
 <style>
   .footer {
     position: relative;
-    padding-top: clamp(64px, 8vw, 96px);
+    padding-top: clamp(56px, 7vw, 88px);
     overflow: clip;
-    border-top: 1px solid var(--line);
-    background: linear-gradient(180deg, transparent, rgb(var(--mint-rgb) / 0.03));
+    background:
+      radial-gradient(800px 400px at 10% 100%, rgb(var(--violet-rgb) / 0.14), transparent 70%),
+      radial-gradient(700px 400px at 90% 100%, rgb(var(--pink-rgb) / 0.12), transparent 70%);
   }
 
   .top {
@@ -101,14 +106,38 @@ const isExternal = (href: string) => href.startsWith('http');
     align-items: center;
     gap: 12px;
     color: var(--text);
-    font-size: 1.05rem;
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  .dot {
+    color: var(--pink);
   }
 
   .brand-col p {
     margin-top: 16px;
-    color: var(--text-3);
-    font-size: 0.92rem;
+    color: var(--text-2);
+    font-size: 0.95rem;
+  }
+
+  .tech-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--invert);
+    color: var(--on-invert);
+    font-size: 0.86rem;
+    font-weight: 700;
+    transition: transform 0.3s var(--spring);
+  }
+
+  .tech-link:hover {
+    transform: translateY(-2px) rotate(-1deg);
   }
 
   .cols {
@@ -120,7 +149,7 @@ const isExternal = (href: string) => href.startsWith('http');
   .cols h2 {
     margin-bottom: 14px;
     color: var(--text-3);
-    font: 500 0.72rem/1 var(--font-mono);
+    font: 600 0.72rem/1 var(--font-mono);
     letter-spacing: 0.14em;
     text-transform: uppercase;
   }
@@ -132,27 +161,32 @@ const isExternal = (href: string) => href.startsWith('http');
 
   .cols a {
     color: var(--text-2);
-    font-size: 0.92rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: color 0.2s;
   }
 
   .cols a:hover {
-    color: var(--text);
+    color: var(--pink);
   }
 
   .wordmark {
-    margin-top: clamp(48px, 7vw, 88px);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.015) 85%);
+    margin-top: clamp(40px, 6vw, 80px);
+    background: var(--prism);
+    background-size: 200% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    font-size: min(13vw, 172px);
-    font-weight: 650;
-    letter-spacing: -0.06em;
-    line-height: 0.86;
-    padding-bottom: 0.14em;
+    font-family: var(--font-display);
+    font-size: min(21vw, 290px);
+    font-weight: 800;
+    letter-spacing: -0.065em;
+    line-height: 0.82;
+    padding-bottom: 0.08em;
     text-align: center;
     white-space: nowrap;
     user-select: none;
+    animation: prism-pan 8s ease-in-out infinite alternate;
   }
 
   .bottom {
@@ -160,7 +194,7 @@ const isExternal = (href: string) => href.startsWith('http');
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 10px 24px;
-    padding: 24px 0 32px;
+    padding: 22px 0 30px;
     border-top: 1px solid var(--line);
     color: var(--text-3);
     font-size: 0.74rem;

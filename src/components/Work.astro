@@ -29,30 +29,31 @@ const quantmeshShot = shot(quantmesh);
 const auraShot = shot(aura);
 ---
 
-<section id="projects" class="section work section-divider" aria-labelledby="work-title">
+<section id="projects" class="section work" aria-labelledby="work-title">
+  <div class="work-bg" aria-hidden="true"></div>
   <div class="container">
-    <SectionHeader index="02" kicker="Proof of work" titleId="work-title">
-      <Fragment slot="title">Systems I've <span class="serif accent-text">shipped.</span></Fragment>
+    <SectionHeader index="02" kicker="Featured work" titleId="work-title">
+      <Fragment slot="title">Systems I've <span class="prism-text">shipped.</span></Fragment>
       Each one links to its code, its live deployment or its receipts: a pull request, an on-chain contract or a
       certificate.
     </SectionHeader>
 
-    <div class="featured">
-      <FeaturedProject project={vasuki}>
+    <div class="stack" data-stack>
+      <FeaturedProject project={vasuki} index={0}>
         <BrowserFrame slot="visual" image={vasukiShot.image} alt={vasukiShot.alt} url={vasukiShot.url} />
         <BenchBars slot="overlay" />
       </FeaturedProject>
 
-      <FeaturedProject project={quantmesh} reverse>
+      <FeaturedProject project={quantmesh} index={1}>
         <BrowserFrame slot="visual" image={quantmeshShot.image} alt={quantmeshShot.alt} url={quantmeshShot.url} />
         <PayoutSplit slot="overlay" />
       </FeaturedProject>
 
-      <FeaturedProject project={scanner}>
+      <FeaturedProject project={scanner} index={2}>
         <InfraPanel slot="visual" />
       </FeaturedProject>
 
-      <FeaturedProject project={aura} reverse>
+      <FeaturedProject project={aura} index={3}>
         <BrowserFrame slot="visual" image={auraShot.image} alt={auraShot.alt} url={auraShot.url} />
         <McpTools slot="overlay" />
       </FeaturedProject>
@@ -61,3 +62,15 @@ const auraShot = shot(aura);
     <BuildsGrid />
   </div>
 </section>
+
+<style>
+  .work-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(800px 500px at 0% 10%, rgb(var(--violet-rgb) / 0.12), transparent 70%),
+      radial-gradient(700px 500px at 100% 40%, rgb(var(--pink-rgb) / 0.1), transparent 70%);
+    pointer-events: none;
+  }
+</style>

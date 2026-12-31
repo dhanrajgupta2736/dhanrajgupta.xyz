@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Mark from '../components/Mark.astro';
 import Footer from '../components/Footer.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import { profile, socials } from '../data/profile';
 import { exchanges, predictionMarkets, wallets, type LinkTile } from '../data/links';
 
@@ -22,7 +23,10 @@ const groups: { id: string; title: string; note: string; items: LinkTile[] }[] =
 >
   <main id="main" class="page">
     <div class="wrap">
-      <a class="back mono" href="/"><Icon name="ArrowLeft" size={14} /> dhanrajgupta.xyz</a>
+      <div class="topbar">
+        <a class="back mono" href="/"><Icon name="ArrowLeft" size={14} /> dhanrajgupta.xyz</a>
+        <ThemeToggle />
+      </div>
 
       <header class="intro">
         <Mark size={72} gid="mark-links" />
@@ -92,8 +96,23 @@ const groups: { id: string; title: string; note: string; items: LinkTile[] }[] =
 <style>
   .page {
     position: relative;
-    padding: 56px var(--gutter) 96px;
-    background: radial-gradient(800px 500px at 50% -10%, rgb(var(--mint-rgb) / 0.12), transparent 70%);
+    padding: 40px var(--gutter) 96px;
+    background:
+      radial-gradient(700px 460px at 20% -10%, rgb(var(--violet-rgb) / 0.22), transparent 70%),
+      radial-gradient(700px 460px at 90% 0%, rgb(var(--pink-rgb) / 0.18), transparent 70%);
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .tile .logo {
+    background: var(--prism);
+    border: 0;
+    color: #fff;
   }
 
   .wrap {

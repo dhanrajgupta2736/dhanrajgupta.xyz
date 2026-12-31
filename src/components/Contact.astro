@@ -1,120 +1,205 @@
 ---
 import Icon from './Icon.astro';
-import SectionHeader from './SectionHeader.astro';
+import Avatar2D from './Avatar2D.astro';
 import { profile, socials } from '../data/profile';
 
 const channels = socials.filter((s) => ['linkedin', 'github', 'x', 'telegram', 'discord', 'devpost'].includes(s.id));
 ---
 
-<section id="contact" class="section contact section-divider" aria-labelledby="contact-title">
-  <div class="contact-glow" aria-hidden="true"></div>
-  <div class="container grid">
-    <div class="copy">
-      <SectionHeader index="07" kicker="Contact" titleId="contact-title">
-        <Fragment slot="title">Let's build something <span class="serif accent-text">verifiable.</span></Fragment>
-        Hiring for cloud security, backend or Web3 infrastructure? Need a node operator, or a community lead who knows the
-        tech? Send a note and I'll reply within 24 hours.
-      </SectionHeader>
+<section id="contact" class="section contact" aria-labelledby="contact-title">
+  <div class="container">
+    <div class="panel" data-reveal>
+      <span class="p-blob pb1" aria-hidden="true"></span>
+      <span class="p-blob pb2" aria-hidden="true"></span>
+      <div class="grid">
+        <div class="copy">
+          <p class="kicker mono"><span class="idx">07</span> Contact</p>
+          <h2 id="contact-title">Let's build something verifiable.</h2>
+          <p class="sub">
+            Hiring for cloud security, backend or Web3 infrastructure? Need a node operator, or a community lead who knows
+            the tech? Send a note and I'll reply within 24 hours.
+          </p>
 
-      <div class="email reveal">
-        <a class="email-link" href={`mailto:${profile.email}`}>{profile.email}</a>
-        <button class="icon-btn" type="button" data-copy={profile.email} aria-label="Copy email address" hidden>
-          <Icon name="Copy" size={16} class="icon-copy" />
-          <Icon name="Check" size={16} class="icon-done" />
-        </button>
+          <div class="email">
+            <a class="email-link" href={`mailto:${profile.email}`}>{profile.email}</a>
+            <button class="copy-btn" type="button" data-copy={profile.email} aria-label="Copy email address" hidden>
+              <Icon name="Copy" size={16} class="icon-copy" />
+              <Icon name="Check" size={16} class="icon-done" />
+            </button>
+          </div>
+
+          <ul class="channels">
+            {
+              channels.map((c) => (
+                <li>
+                  {c.url ? (
+                    <a class={`channel ch-${c.id}`} href={c.url} target="_blank" rel="noopener me">
+                      <Icon name={c.icon} size={16} />
+                      <span class="c-label">{c.label}</span>
+                      <span class="c-handle mono">{c.handle}</span>
+                    </a>
+                  ) : (
+                    <div class={`channel ch-${c.id}`}>
+                      <Icon name={c.icon} size={16} />
+                      <span class="c-label">{c.label}</span>
+                      <span class="c-handle mono">{c.handle}</span>
+                      <button class="c-copy" type="button" data-copy={c.handle} aria-label={`Copy ${c.label} username`} hidden>
+                        <Icon name="Copy" size={14} class="icon-copy" />
+                        <Icon name="Check" size={14} class="icon-done" />
+                      </button>
+                    </div>
+                  )}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <form class="form" action={profile.formEndpoint} method="POST" data-contact-form>
+          <div class="form-head">
+            <Avatar2D size={52} id="av-form" />
+            <div>
+              <h3 class="form-title">Send a message</h3>
+              <p class="form-note"><span class="live-dot"></span> Usually replies within a day</p>
+            </div>
+          </div>
+          <div class="pair">
+            <div class="field">
+              <label for="cf-name">Name</label>
+              <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="100" placeholder="Your name" />
+            </div>
+            <div class="field">
+              <label for="cf-email">Email</label>
+              <input
+                id="cf-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                maxlength="200"
+                placeholder="you@company.com"
+              />
+            </div>
+          </div>
+          <div class="field">
+            <label for="cf-subject">Subject <span class="opt">optional</span></label>
+            <input id="cf-subject" name="subject" type="text" maxlength="150" placeholder="Internship, role, collaboration…" />
+          </div>
+          <div class="field">
+            <label for="cf-message">Message</label>
+            <textarea id="cf-message" name="message" rows="5" required maxlength="5000" placeholder="Tell me what you're building"></textarea>
+          </div>
+          <input type="hidden" name="_subject" value="New message from dhanrajgupta.xyz" />
+          <div class="hp" aria-hidden="true">
+            <label for="cf-gotcha">Leave this empty</label>
+            <input id="cf-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+          </div>
+          <div class="foot">
+            <button class="btn btn-primary" type="submit" data-submit data-magnetic>
+              Send message
+              <Icon name="Send" size={16} />
+            </button>
+            <p class="status" role="status" data-form-status></p>
+          </div>
+        </form>
       </div>
-
-      <ul class="channels reveal">
-        {
-          channels.map((c) => (
-            <li>
-              {c.url ? (
-                <a class="channel" href={c.url} target="_blank" rel="noopener me">
-                  <Icon name={c.icon} size={16} />
-                  <span class="c-label">{c.label}</span>
-                  <span class="c-handle mono">{c.handle}</span>
-                  <Icon name="ArrowUpRight" size={14} class="c-arrow" />
-                </a>
-              ) : (
-                <div class="channel">
-                  <Icon name={c.icon} size={16} />
-                  <span class="c-label">{c.label}</span>
-                  <span class="c-handle mono">{c.handle}</span>
-                  <button class="c-copy" type="button" data-copy={c.handle} aria-label={`Copy ${c.label} username`} hidden>
-                    <Icon name="Copy" size={14} class="icon-copy" />
-                    <Icon name="Check" size={14} class="icon-done" />
-                  </button>
-                </div>
-              )}
-            </li>
-          ))
-        }
-      </ul>
-
-      <p class="meta mono reveal">
-        <Icon name="Clock" size={14} />
-        {profile.location.split(',')[0]} · {profile.timezone}
-      </p>
     </div>
-
-    <form class="card form reveal" action={profile.formEndpoint} method="POST" data-contact-form>
-      <h3 class="form-title">Send a message</h3>
-      <div class="pair">
-        <div class="field">
-          <label for="cf-name">Name</label>
-          <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="100" />
-        </div>
-        <div class="field">
-          <label for="cf-email">Email</label>
-          <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200" />
-        </div>
-      </div>
-      <div class="field">
-        <label for="cf-subject">Subject <span class="opt">optional</span></label>
-        <input id="cf-subject" name="subject" type="text" maxlength="150" />
-      </div>
-      <div class="field">
-        <label for="cf-message">Message</label>
-        <textarea id="cf-message" name="message" rows="6" required maxlength="5000"></textarea>
-      </div>
-      <input type="hidden" name="_subject" value="New message from dhanrajgupta.xyz" />
-      <div class="hp" aria-hidden="true">
-        <label for="cf-gotcha">Leave this empty</label>
-        <input id="cf-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
-      </div>
-      <div class="foot">
-        <button class="btn btn-primary" type="submit" data-submit>
-          Send message
-          <Icon name="Send" size={16} />
-        </button>
-        <p class="status" role="status" data-form-status></p>
-      </div>
-    </form>
   </div>
 </section>
 
 <style>
-  .contact {
-    overflow: clip;
+  .panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(26px, 5vw, 64px);
+    border-radius: var(--r-xl);
+    background: linear-gradient(125deg, #5b36f0 0%, #b03ce0 35%, #ff4fa3 65%, #ff8a3d 100%);
+    background-size: 200% 200%;
+    box-shadow: var(--shadow-lg);
+    color: #fff;
+    animation: panel-pan 16s ease-in-out infinite alternate;
   }
 
-  .contact-glow {
+  @keyframes panel-pan {
+    to {
+      background-position: 100% 100%;
+    }
+  }
+
+  .p-blob {
     position: absolute;
-    right: -10%;
-    bottom: -30%;
     z-index: -1;
-    width: 900px;
-    height: 900px;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(var(--mint-rgb) / 0.12), transparent);
-    pointer-events: none;
+    filter: blur(40px);
+  }
+
+  .pb1 {
+    top: -120px;
+    right: -60px;
+    width: 340px;
+    height: 340px;
+    background: #ffcd3c;
+    opacity: 0.45;
+    animation: float-y 9s ease-in-out infinite;
+  }
+
+  .pb2 {
+    bottom: -140px;
+    left: -80px;
+    width: 380px;
+    height: 380px;
+    background: #14d1bd;
+    opacity: 0.35;
+    animation: float-y 11s ease-in-out infinite reverse;
   }
 
   .grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
-    gap: clamp(40px, 6vw, 88px);
+    gap: clamp(32px, 5vw, 64px);
+  }
+
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px 6px 6px;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.12);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .idx {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #fff;
+    color: #b03ce0;
+    font-size: 0.68rem;
+  }
+
+  h2 {
+    margin-top: 20px;
+    color: #fff;
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+
+  .sub {
+    max-width: 520px;
+    margin-top: 18px;
+    color: rgb(255 255 255 / 0.88);
+    font-size: 1.05rem;
   }
 
   .email {
@@ -122,30 +207,52 @@ const channels = socials.filter((s) => ['linkedin', 'github', 'x', 'telegram', '
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
+    margin-top: 30px;
   }
 
   .email-link {
-    color: var(--text);
-    font-size: clamp(1.25rem, 2.4vw, 1.85rem);
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    background-image: linear-gradient(var(--mint), var(--mint));
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 2.3vw, 1.75rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background-image: linear-gradient(#fff, #fff);
     background-position: 0 100%;
     background-repeat: no-repeat;
-    background-size: 0% 2px;
+    background-size: 0% 3px;
     transition: background-size 0.35s var(--ease);
     overflow-wrap: anywhere;
   }
 
   .email-link:hover {
-    background-size: 100% 2px;
+    background-size: 100% 3px;
+  }
+
+  .copy-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.14);
+    color: #fff;
+    transition: transform 0.3s var(--spring);
+  }
+
+  .copy-btn:hover {
+    transform: rotate(-10deg) scale(1.06);
+  }
+
+  .copy-btn[data-copied] :global(.icon-done) {
+    color: #fff !important;
   }
 
   .channels {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
-    margin-top: 32px;
+    margin-top: 28px;
   }
 
   .channel {
@@ -155,35 +262,31 @@ const channels = socials.filter((s) => ['linkedin', 'github', 'x', 'telegram', '
     gap: 10px;
     height: 52px;
     padding: 0 16px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: rgb(255 255 255 / 0.02);
-    color: var(--text);
+    border: 1px solid rgb(255 255 255 / 0.28);
+    border-radius: 16px;
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
     font-size: 0.9rem;
     transition:
-      border-color 0.2s,
-      background-color 0.2s;
+      background-color 0.25s,
+      transform 0.3s var(--spring);
   }
 
   a.channel:hover {
-    border-color: var(--line-3);
-    background: rgb(255 255 255 / 0.05);
+    background: rgb(255 255 255 / 0.22);
+    transform: translateY(-2px);
   }
 
   .c-label {
-    font-weight: 500;
+    font-weight: 700;
   }
 
   .c-handle {
     overflow: hidden;
-    color: var(--text-3);
-    font-size: 0.74rem;
+    color: rgb(255 255 255 / 0.78);
+    font-size: 0.72rem;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .channel :global(.c-arrow) {
-    color: var(--text-3);
   }
 
   .c-copy {
@@ -192,37 +295,44 @@ const channels = socials.filter((s) => ['linkedin', 'github', 'x', 'telegram', '
     width: 28px;
     height: 28px;
     padding: 0;
-    border: 1px solid var(--line-2);
+    border: 1px solid rgb(255 255 255 / 0.35);
     border-radius: 8px;
     background: transparent;
-    color: var(--text-2);
+    color: #fff;
   }
 
-  .c-copy:hover {
-    color: var(--text);
-  }
-
-  .meta {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 24px;
-    color: var(--text-3);
-    font-size: 0.78rem;
+  .c-copy[data-copied] :global(.icon-done) {
+    color: #fff !important;
   }
 
   .form {
     display: grid;
-    gap: 18px;
-    padding: clamp(22px, 3vw, 34px);
-    background:
-      radial-gradient(120% 60% at 100% 0%, rgb(var(--mint-rgb) / 0.06), transparent 60%),
-      linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.012));
+    gap: 16px;
+    padding: clamp(22px, 3vw, 32px);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: 0 30px 60px -30px rgb(30 10 80 / 0.6);
+    color: var(--text-2);
+  }
+
+  .form-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
   }
 
   .form-title {
-    font-size: 1.25rem;
-    letter-spacing: -0.02em;
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+
+  .form-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+    color: var(--text-3);
+    font-size: 0.82rem;
   }
 
   .pair {
@@ -233,27 +343,27 @@ const channels = socials.filter((s) => ['linkedin', 'github', 'x', 'telegram', '
 
   .field {
     display: grid;
-    gap: 8px;
+    gap: 7px;
   }
 
   .field label {
-    color: var(--text-2);
+    color: var(--text);
     font-size: 0.84rem;
-    font-weight: 500;
+    font-weight: 700;
   }
 
   .opt {
     color: var(--text-3);
-    font-weight: 400;
+    font-weight: 500;
   }
 
   input,
   textarea {
     width: 100%;
-    padding: 12px 14px;
-    border: 1px solid var(--line-2);
-    border-radius: 12px;
-    background: rgb(255 255 255 / 0.03);
+    padding: 13px 14px;
+    border: 1.5px solid var(--line-2);
+    border-radius: 14px;
+    background: var(--surface-2);
     color: var(--text);
     font-size: 0.95rem;
     transition:
@@ -262,16 +372,22 @@ const channels = socials.filter((s) => ['linkedin', 'github', 'x', 'telegram', '
       background-color 0.2s;
   }
 
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--text-3);
+    opacity: 0.8;
+  }
+
   input:focus,
   textarea:focus {
-    border-color: rgb(var(--mint-rgb) / 0.6);
+    border-color: var(--violet);
     outline: none;
-    background: rgb(255 255 255 / 0.05);
-    box-shadow: 0 0 0 4px rgb(var(--mint-rgb) / 0.12);
+    background: var(--surface);
+    box-shadow: 0 0 0 4px rgb(var(--violet-rgb) / 0.16);
   }
 
   textarea {
-    min-height: 150px;
+    min-height: 130px;
     resize: vertical;
   }
 
@@ -293,14 +409,15 @@ const channels = socials.filter((s) => ['linkedin', 'github', 'x', 'telegram', '
   .status {
     color: var(--text-2);
     font-size: 0.88rem;
+    font-weight: 600;
   }
 
   .status[data-state='ok'] {
-    color: var(--mint);
+    color: #0f9f5f;
   }
 
   .status[data-state='error'] {
-    color: var(--rose);
+    color: #e11d48;
   }
 
   @media (max-width: 960px) {

@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import Mark from './Mark.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import { profile } from '../data/profile';
 
 interface Props {
@@ -25,8 +26,8 @@ const links = [
 <header class="nav" data-nav>
   <div class="nav-inner">
     <a class="brand" href={home ? '#main' : '/'} aria-label="Dhanraj Gupta, back to top">
-      <Mark size={30} gid="mark-nav" />
-      <span class="brand-name">Dhanraj Gupta</span>
+      <Mark size={34} gid="mark-nav" />
+      <span class="brand-name">Dhanraj<span class="brand-dot">.</span></span>
     </a>
 
     <nav class="nav-links" aria-label="Primary">
@@ -44,7 +45,8 @@ const links = [
     </nav>
 
     <div class="nav-actions">
-      <a class="btn btn-sm btn-ghost" href={profile.resume} target="_blank" rel="noopener">
+      <ThemeToggle />
+      <a class="btn btn-sm btn-primary resume-btn" href={profile.resume} target="_blank" rel="noopener">
         Résumé
         <Icon name="ArrowUpRight" size={15} class="icon-arrow" />
       </a>
@@ -57,8 +59,8 @@ const links = [
   <div id="mobile-menu" class="mobile-menu" popover>
     <div class="mm-head">
       <a class="brand" href={home ? '#main' : '/'}>
-        <Mark size={30} gid="mark-menu" />
-        <span>Dhanraj Gupta</span>
+        <Mark size={34} gid="mark-menu" />
+        <span class="brand-name">Dhanraj<span class="brand-dot">.</span></span>
       </a>
       <button class="icon-btn" type="button" popovertarget="mobile-menu" popovertargetaction="hide" aria-label="Close menu">
         <Icon name="X" size={18} />
@@ -94,7 +96,7 @@ const links = [
 <style>
   .nav {
     position: fixed;
-    inset: 12px 0 auto;
+    inset: 14px 0 auto;
     z-index: 50;
     pointer-events: none;
   }
@@ -105,9 +107,9 @@ const links = [
     justify-content: space-between;
     gap: 16px;
     width: min(100% - 24px, 1240px);
-    height: 60px;
+    height: 62px;
     margin-inline: auto;
-    padding: 0 10px 0 14px;
+    padding: 0 10px 0 12px;
     border: 1px solid transparent;
     border-radius: 999px;
     pointer-events: auto;
@@ -118,11 +120,11 @@ const links = [
   }
 
   .nav[data-scrolled] .nav-inner {
-    border-color: var(--line-2);
-    background: rgb(10 12 15 / 0.72);
-    box-shadow: 0 16px 40px -24px rgb(0 0 0 / 0.9);
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
-    backdrop-filter: blur(18px) saturate(150%);
+    border-color: var(--line);
+    background: var(--glass);
+    box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
   }
 
   .brand {
@@ -130,49 +132,67 @@ const links = [
     align-items: center;
     gap: 10px;
     color: var(--text);
-    font-size: 0.95rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
     white-space: nowrap;
+  }
+
+  .brand :global(.mark) {
+    transition: transform 0.5s var(--spring);
+  }
+
+  .brand:hover :global(.mark) {
+    transform: rotate(-12deg) scale(1.06);
+  }
+
+  .brand-dot {
+    color: var(--pink);
   }
 
   .nav-links ul {
     display: flex;
     gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
   }
 
   .nav-links a {
+    position: relative;
     display: block;
     padding: 8px 13px;
     border-radius: 999px;
     color: var(--text-2);
-    font-size: 0.875rem;
+    font-size: 0.88rem;
+    font-weight: 600;
     transition:
       color 0.2s,
       background-color 0.2s;
   }
 
   .nav-links a:hover {
-    background: rgb(255 255 255 / 0.05);
     color: var(--text);
+    background: var(--surface-2);
   }
 
   .nav-links a[aria-current='true'] {
-    background: rgb(255 255 255 / 0.08);
-    color: var(--text);
+    color: #fff;
+    background: var(--prism);
+    box-shadow: 0 6px 16px -6px rgb(var(--pink-rgb) / 0.6);
   }
 
   .nav-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
   }
 
   .menu-btn {
     display: none;
   }
 
-  @media (max-width: 1000px) {
+  @media (max-width: 1080px) {
     .nav-links {
       display: none;
     }
@@ -182,13 +202,12 @@ const links = [
     }
   }
 
-  @media (max-width: 380px) {
-    .brand-name {
+  @media (max-width: 520px) {
+    .resume-btn {
       display: none;
     }
   }
 
-  /* Mobile menu (native popover: works without JavaScript) */
   .mobile-menu {
     position: fixed;
     inset: 0;
@@ -199,9 +218,11 @@ const links = [
     margin: 0;
     padding: 18px var(--gutter) 28px;
     border: 0;
-    background: rgb(7 8 10 / 0.97);
+    background: var(--bg);
+    background-image:
+      radial-gradient(600px 400px at 100% 0%, rgb(var(--pink-rgb) / 0.18), transparent 70%),
+      radial-gradient(500px 400px at 0% 100%, rgb(var(--violet-rgb) / 0.18), transparent 70%);
     color: var(--text);
-    /* .nav disables pointer events for its transparent strip; the menu needs them back. */
     pointer-events: auto;
     flex-direction: column;
     gap: 28px;
@@ -239,7 +260,7 @@ const links = [
 
   .mm-links {
     display: grid;
-    gap: 4px;
+    gap: 2px;
     margin-top: 12px;
   }
 
@@ -249,16 +270,19 @@ const links = [
     gap: 16px;
     padding: 12px 0;
     border-bottom: 1px solid var(--line);
-    font-size: clamp(1.75rem, 8vw, 2.5rem);
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 8vw, 2.6rem);
+    font-weight: 700;
     letter-spacing: -0.035em;
   }
 
   .mm-num {
-    color: var(--mint);
-    font-size: 0.8rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
+    background: var(--prism);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: 0.85rem;
+    font-weight: 600;
   }
 
   .mm-foot {

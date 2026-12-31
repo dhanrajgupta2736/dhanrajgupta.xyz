@@ -1,146 +1,250 @@
 ---
 import Icon from './Icon.astro';
 import Mark from './Mark.astro';
-import SectionHeader from './SectionHeader.astro';
 import { networks, nodeDuties, cryptoStats } from '../data/onchain';
 
-// Node positions on the map, in percent of the square.
-const spots = [
-  { x: 20, y: 22 },
-  { x: 81, y: 19 },
-  { x: 83, y: 77 },
-  { x: 18, y: 80 },
+// Node positions in the 400x400 network drawing.
+const pos = [
+  { x: 82, y: 92, c: '#ffcd3c' },
+  { x: 318, y: 84, c: '#14d1bd' },
+  { x: 330, y: 312, c: '#ff8ac4' },
+  { x: 74, y: 318, c: '#7cc4ff' },
 ];
 const mapLabel = `Networks I've operated nodes on: ${networks.map((n) => n.name).join(', ')}`;
 ---
 
-<section id="crypto" class="section onchain section-divider" aria-labelledby="crypto-title">
-  <div class="container">
-    <SectionHeader index="03" kicker="On-chain" titleId="crypto-title">
-      <Fragment slot="title">I run the <span class="serif accent-text">infrastructure</span> under the dApps.</Fragment>
-      Since 2024 I've operated validator and AI-compute nodes on Linux VPSs: the unglamorous work of keeping a network
-      client synced, supervised and online.
-    </SectionHeader>
+<section id="crypto" class="section onchain" aria-labelledby="crypto-title">
+  <div class="band">
+    <div class="band-glow" aria-hidden="true"></div>
+    <div class="container">
+      <header class="oc-head" data-reveal>
+        <p class="oc-kicker mono"><span class="idx">03</span> On-chain</p>
+        <h2 class="oc-title" id="crypto-title">I run the infrastructure under the dApps.</h2>
+        <p class="oc-sub">
+          Since 2024 I've operated validator and AI-compute nodes on Linux VPSs: the unglamorous work of keeping a network
+          client synced, supervised and online.
+        </p>
+      </header>
 
-    <div class="oc-grid">
-      <div class="oc-map card reveal" role="img" aria-label={mapLabel}>
-        <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
-        <svg class="links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {spots.map((s) => <line x1="50" y1="50" x2={s.x} y2={s.y} />)}
-        </svg>
-        <div class="hub" aria-hidden="true">
-          <Mark size={44} gid="mark-hub" />
-          <span class="mono">linux vps</span>
-        </div>
-        {
-          networks.map((n, i) => (
-            <div class:list={['node', `n${i + 1}`, i < 2 ? 'is-top' : 'is-bottom']} aria-hidden="true">
-              <span class="pip" />
-              <span class="label">
-                <b>{n.name}</b>
-                <small class="mono">{n.role}</small>
-              </span>
-            </div>
-          ))
-        }
-      </div>
-
-      <div class="oc-side">
-        <div class="card duties reveal" data-spotlight>
-          <h3 class="mini-title"><Icon name="Terminal" size={14} /> What running a node involves</h3>
-          <ul>
+      <div class="oc-grid">
+        <figure class="map" data-reveal>
+          <svg viewBox="0 0 400 400" role="img" aria-label={mapLabel}>
+            <defs>
+              <radialGradient id="hub-g" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stop-color="#fff" stop-opacity="0.35"></stop>
+                <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+              </radialGradient>
+            </defs>
+            <circle cx="200" cy="200" r="170" class="ring r1"></circle>
+            <circle cx="200" cy="200" r="118" class="ring r2"></circle>
+            <circle cx="200" cy="200" r="70" fill="url(#hub-g)"></circle>
             {
-              nodeDuties.map((d) => (
-                <li>
-                  <Icon name="Check" size={16} class="tick" />
-                  <span>{d}</span>
-                </li>
+              pos.map((p, i) => (
+                <>
+                  <path id={`link-${i}`} d={`M200 200 L${p.x} ${p.y}`} class="link" />
+                  <circle r="4.5" fill={p.c} class="packet">
+                    <animateMotion dur={`${2.2 + i * 0.4}s`} repeatCount="indefinite" begin={`${i * 0.3}s`}>
+                      <mpath href={`#link-${i}`} />
+                    </animateMotion>
+                  </circle>
+                  <circle r="3.5" fill="#fff" class="packet">
+                    <animateMotion
+                      dur={`${2.6 + i * 0.3}s`}
+                      repeatCount="indefinite"
+                      begin={`${1 + i * 0.2}s`}
+                      keyPoints="1;0"
+                      keyTimes="0;1"
+                      calcMode="linear"
+                    >
+                      <mpath href={`#link-${i}`} />
+                    </animateMotion>
+                  </circle>
+                </>
               ))
             }
-          </ul>
-        </div>
-        <dl class="stats reveal">
+            {
+              pos.map((p) => (
+                <g>
+                  <circle cx={p.x} cy={p.y} r="22" fill={p.c} opacity="0.22" class="halo" />
+                  <circle cx={p.x} cy={p.y} r="11" fill={p.c} />
+                  <circle cx={p.x} cy={p.y} r="4" fill="#1b0f3a" />
+                </g>
+              ))
+            }
+          </svg>
+          <div class="hub" aria-hidden="true">
+            <Mark size={58} gid="mark-hub" />
+            <span class="mono">linux vps</span>
+          </div>
           {
-            cryptoStats.map((s) => (
-              <div class="card stat">
-                <dt>{s.label}</dt>
-                <dd>{s.value}</dd>
-              </div>
+            networks.map((n, i) => (
+              <figcaption class={`nlabel l${i + 1}`} aria-hidden="true">
+                <b>{n.name}</b>
+                <small class="mono">{n.role}</small>
+              </figcaption>
             ))
           }
-        </dl>
+        </figure>
+
+        <div class="side">
+          <div class="duties" data-reveal>
+            <p class="mini mono"><Icon name="Terminal" size={14} /> What running a node involves</p>
+            <ul>
+              {
+                nodeDuties.map((d) => (
+                  <li>
+                    <span class="tick">
+                      <Icon name="Check" size={14} strokeWidth={3} />
+                    </span>
+                    <span>{d}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <dl class="ocstats">
+            {
+              cryptoStats.map((s) => (
+                <div class="ocstat" data-reveal>
+                  <dt>{s.label}</dt>
+                  <dd>{s.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 <style>
+  .onchain {
+    padding-block: clamp(20px, 3vw, 40px);
+  }
+
+  .band {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: min(100% - 2 * clamp(10px, 2vw, 24px), 1440px);
+    margin-inline: auto;
+    padding-block: clamp(70px, 9vw, 120px);
+    border-radius: clamp(28px, 4vw, 48px);
+    background:
+      radial-gradient(900px 600px at 0% 0%, rgb(124 92 255 / 0.65), transparent 60%),
+      radial-gradient(800px 600px at 100% 100%, rgb(255 79 163 / 0.55), transparent 60%),
+      linear-gradient(135deg, #1a0b4d 0%, #2b0f63 45%, #4a1259 100%);
+    color: #e9e4ff;
+  }
+
+  .band-glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1.3px);
+    background-size: 28px 28px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 80%);
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 80%);
+  }
+
+  .oc-head {
+    display: grid;
+    gap: 16px;
+    max-width: 780px;
+    margin-bottom: clamp(36px, 5vw, 56px);
+  }
+
+  .oc-kicker {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 10px;
+    padding: 6px 14px 6px 6px;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .idx {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #ffcd3c;
+    color: #2b0f63;
+    font-size: 0.68rem;
+  }
+
+  .oc-title {
+    color: #fff;
+    font-size: clamp(2.3rem, 5.2vw, 4.1rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .oc-sub {
+    max-width: 640px;
+    color: #d6cff8;
+    font-size: clamp(1rem, 1.3vw, 1.14rem);
+  }
+
   .oc-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 16px;
+    align-items: center;
+    gap: clamp(28px, 4vw, 56px);
   }
 
-  /* Network map */
-  .oc-map {
+  .map {
     position: relative;
+    width: 100%;
+    max-width: 520px;
     aspect-ratio: 1;
-    overflow: hidden;
-    background:
-      radial-gradient(circle at 50% 50%, rgb(var(--mint-rgb) / 0.1), transparent 55%),
-      linear-gradient(180deg, rgb(255 255 255 / 0.03), rgb(255 255 255 / 0.01));
+    justify-self: center;
   }
 
-  .rings i {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    border: 1px solid var(--line-2);
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-  }
-
-  .rings i:nth-child(1) {
-    width: 30%;
-    height: 30%;
-  }
-
-  .rings i:nth-child(2) {
-    width: 62%;
-    height: 62%;
-    border-style: dashed;
-    animation: spin 60s linear infinite;
-  }
-
-  .rings i:nth-child(3) {
-    width: 94%;
-    height: 94%;
-    border-color: var(--line);
-  }
-
-  @keyframes spin {
-    to {
-      transform: translate(-50%, -50%) rotate(360deg);
-    }
-  }
-
-  .links {
-    position: absolute;
-    inset: 0;
+  .map svg {
     width: 100%;
     height: 100%;
+    overflow: visible;
   }
 
-  .links line {
-    stroke: rgb(var(--mint-rgb) / 0.55);
-    stroke-width: 0.35;
-    stroke-dasharray: 1.2 1.6;
-    animation: flow 2.4s linear infinite;
+  .ring {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.16);
   }
 
-  @keyframes flow {
-    to {
-      stroke-dashoffset: -5.6;
+  .r2 {
+    stroke-dasharray: 4 6;
+    transform-origin: 200px 200px;
+    animation: spin 50s linear infinite;
+  }
+
+  .link {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.35);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 5;
+  }
+
+  .halo {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: halo 2.6s ease-in-out infinite;
+  }
+
+  @keyframes halo {
+    50% {
+      transform: scale(1.35);
+      opacity: 0.08;
     }
   }
 
@@ -152,101 +256,94 @@ const mapLabel = `Networks I've operated nodes on: ${networks.map((n) => n.name)
     justify-items: center;
     gap: 8px;
     transform: translate(-50%, -50%);
-    color: var(--text-3);
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+  }
+
+  .hub :global(.mark) {
+    border-radius: 16px;
+    box-shadow:
+      0 0 0 10px rgb(255 255 255 / 0.06),
+      0 0 50px rgb(124 92 255 / 0.9);
   }
 
   .hub span {
     padding: 3px 8px;
-    border: 1px solid var(--line);
     border-radius: 6px;
-    background: var(--panel);
+    background: rgb(0 0 0 / 0.35);
+    color: #e9e4ff;
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
   }
 
-  .hub :global(.mark) {
-    border-radius: 14px;
-    box-shadow:
-      0 0 0 8px rgb(var(--mint-rgb) / 0.06),
-      0 0 40px rgb(var(--mint-rgb) / 0.35);
-  }
-
-  /* The pip sits exactly on the line end; labels hang away from the hub. */
-  .node {
+  .nlabel {
     position: absolute;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    width: 160px;
+    display: grid;
+    padding: 6px 12px;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: 12px;
+    background: rgb(20 8 50 / 0.7);
+    color: #fff;
     text-align: center;
-    transform: translate(-50%, -6px);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    transform: translate(-50%, 0);
   }
 
-  .node.is-top {
-    flex-direction: column-reverse;
-    transform: translate(-50%, calc(-100% + 6px));
-  }
-
-  .label {
-    display: grid;
-    gap: 1px;
-    padding: 6px 10px;
-    border-radius: 10px;
-    background: rgb(13 16 20 / 0.8);
-  }
-
-  .n1 {
-    top: 22%;
-    left: 20%;
-  }
-
-  .n2 {
-    top: 19%;
-    left: 81%;
-  }
-
-  .n3 {
-    top: 77%;
-    left: 83%;
-  }
-
-  .n4 {
-    top: 80%;
-    left: 18%;
-  }
-
-  .pip {
-    flex: none;
-    width: 12px;
-    height: 12px;
-    border: 2px solid var(--mint);
-    border-radius: 50%;
-    background: var(--bg);
-    box-shadow: 0 0 16px rgb(var(--mint-rgb) / 0.7);
-  }
-
-  .node b {
-    color: var(--text);
+  .nlabel b {
+    font-family: var(--font-display);
     font-size: 0.98rem;
-    font-weight: 600;
+    font-weight: 800;
   }
 
-  .node small {
-    color: var(--text-3);
-    font-size: 0.68rem;
+  .nlabel small {
+    color: #cfc6f5;
+    font-size: 0.64rem;
   }
 
-  /* Right column */
-  .oc-side {
+  .l1 {
+    top: calc(92 / 400 * 100% + 30px);
+    left: calc(82 / 400 * 100%);
+  }
+
+  .l2 {
+    top: calc(84 / 400 * 100% + 30px);
+    left: calc(318 / 400 * 100%);
+  }
+
+  .l3 {
+    top: calc(312 / 400 * 100% - 86px);
+    left: calc(330 / 400 * 100%);
+  }
+
+  .l4 {
+    top: calc(318 / 400 * 100% - 86px);
+    left: calc(74 / 400 * 100%);
+  }
+
+  .side {
     display: grid;
-    grid-template-rows: auto 1fr;
-    gap: 16px;
+    gap: 14px;
   }
 
   .duties {
     padding: 26px;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: var(--r-lg);
+    background: rgb(255 255 255 / 0.07);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .mini {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    color: #cfc6f5;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
   }
 
   .duties ul {
@@ -256,76 +353,90 @@ const mapLabel = `Networks I've operated nodes on: ${networks.map((n) => n.name)
 
   .duties li {
     display: grid;
-    grid-template-columns: 18px minmax(0, 1fr);
+    grid-template-columns: 24px minmax(0, 1fr);
+    align-items: center;
     gap: 12px;
-    color: var(--text);
-    font-size: 0.95rem;
+    color: #fff;
+    font-size: 0.96rem;
+    font-weight: 500;
   }
 
-  .duties li :global(.tick) {
-    margin-top: 4px;
-    color: var(--mint);
+  .tick {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #2ee6a6;
+    color: #0d3b2a;
   }
 
-  .stats {
+  .ocstats {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 14px;
   }
 
-  .stat {
+  .ocstat {
     display: flex;
     flex-direction: column-reverse;
     justify-content: flex-end;
     gap: 6px;
-    padding: 22px;
+    padding: 20px;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: var(--r-lg);
+    background: rgb(255 255 255 / 0.07);
+    transition: transform 0.4s var(--spring);
   }
 
-  .stat dd {
-    color: var(--text);
-    font-size: clamp(1.5rem, 2.6vw, 2rem);
-    font-weight: 600;
-    letter-spacing: -0.035em;
-    line-height: 1.1;
+  .ocstat:hover {
+    transform: translateY(-4px);
   }
 
-  .stat dt {
-    color: var(--text-3);
-    font-size: 0.85rem;
+  .ocstat dd {
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+
+  .ocstat:nth-child(1) dd {
+    color: #ffb347;
+  }
+
+  .ocstat:nth-child(2) dd {
+    color: #7ef3df;
+  }
+
+  .ocstat:nth-child(3) dd {
+    color: #ff9fd0;
+  }
+
+  .ocstat:nth-child(4) dd {
+    color: #ffe066;
+  }
+
+  .ocstat dt {
+    color: #d6cff8;
+    font-size: 0.86rem;
     line-height: 1.45;
-  }
-
-  .stat:first-child dd {
-    color: var(--btc);
   }
 
   @media (max-width: 960px) {
     .oc-grid {
       grid-template-columns: minmax(0, 1fr);
     }
-
-    .oc-map {
-      max-width: 560px;
-      width: 100%;
-      justify-self: center;
-    }
   }
 
   @media (max-width: 520px) {
-    .node {
-      width: 116px;
+    .nlabel b {
+      font-size: 0.8rem;
     }
 
-    .label {
-      padding: 4px 6px;
-    }
-
-    .node b {
-      font-size: 0.85rem;
-    }
-
-    .node small {
-      font-size: 0.6rem;
+    .nlabel small {
+      display: none;
     }
   }
 </style>
