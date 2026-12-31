@@ -1,0 +1,190 @@
+---
+import Icon from './Icon.astro';
+import Mark from './Mark.astro';
+import { profile, socials } from '../data/profile';
+
+interface Props {
+  home?: boolean;
+}
+
+const { home = true } = Astro.props;
+const year = new Date().getFullYear();
+
+const demos = [
+  { label: 'VASUKI', href: 'https://vp.dhanrajgupta.xyz' },
+  { label: 'QuantMesh x402', href: 'https://qm.dhanrajgupta.xyz' },
+  { label: 'CredChain', href: '/credchain-issue' },
+  { label: 'SecureVault', href: '/securevault/' },
+  { label: 'GradeVault', href: '/GradeVault-index' },
+];
+const elsewhere = socials.filter((s) => s.url && ['github', 'linkedin', 'x', 'devpost', 'telegram'].includes(s.id));
+const isExternal = (href: string) => href.startsWith('http');
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="top">
+      <div class="brand-col">
+        <a class="brand" href={home ? '#main' : '/'}>
+          <Mark size={36} gid="mark-footer" />
+          <span>Dhanraj Gupta</span>
+        </a>
+        <p>Cloud security &amp; Web3 infrastructure.<br />Nashik, India.</p>
+      </div>
+      <nav class="cols" aria-label="Footer">
+        <div>
+          <h2>Live demos</h2>
+          <ul>
+            {
+              demos.map((d) => (
+                <li>
+                  <a class="link" href={d.href} target={isExternal(d.href) ? '_blank' : undefined} rel={isExternal(d.href) ? 'noopener' : undefined}>
+                    {d.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <h2>Elsewhere</h2>
+          <ul>
+            {
+              elsewhere.map((s) => (
+                <li>
+                  <a class="link" href={s.url} target="_blank" rel="noopener me">
+                    {s.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <h2>More</h2>
+          <ul>
+            <li><a class="link" href={profile.resume} target="_blank" rel="noopener">Résumé (PDF)</a></li>
+            <li><a class="link" href="/links">Exchanges &amp; wallets I use</a></li>
+            <li><a class="link" href={`mailto:${profile.email}`}>Email</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <p class="wordmark" aria-hidden="true">Dhanraj Gupta</p>
+
+    <div class="bottom mono">
+      <span>© {year} Dhanraj Gupta</span>
+      <span>Built with Astro · Hosted on Cloudflare Pages</span>
+      <a class="to-top" href={home ? '#main' : '/'}>Back to top <Icon name="ArrowUp" size={13} /></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    padding-top: clamp(64px, 8vw, 96px);
+    overflow: clip;
+    border-top: 1px solid var(--line);
+    background: linear-gradient(180deg, transparent, rgb(var(--mint-rgb) / 0.03));
+  }
+
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 48px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text);
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .brand-col p {
+    margin-top: 16px;
+    color: var(--text-3);
+    font-size: 0.92rem;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .cols h2 {
+    margin-bottom: 14px;
+    color: var(--text-3);
+    font: 500 0.72rem/1 var(--font-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .cols ul {
+    display: grid;
+    gap: 10px;
+  }
+
+  .cols a {
+    color: var(--text-2);
+    font-size: 0.92rem;
+  }
+
+  .cols a:hover {
+    color: var(--text);
+  }
+
+  .wordmark {
+    margin-top: clamp(48px, 7vw, 88px);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.015) 85%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: min(13vw, 172px);
+    font-weight: 650;
+    letter-spacing: -0.06em;
+    line-height: 0.86;
+    padding-bottom: 0.14em;
+    text-align: center;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 24px;
+    padding: 24px 0 32px;
+    border-top: 1px solid var(--line);
+    color: var(--text-3);
+    font-size: 0.74rem;
+  }
+
+  .to-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .to-top:hover {
+    color: var(--text);
+  }
+
+  @media (max-width: 860px) {
+    .top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

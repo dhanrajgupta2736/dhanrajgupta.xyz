@@ -1,0 +1,187 @@
+---
+import Icon from './Icon.astro';
+import SectionHeader from './SectionHeader.astro';
+import { stack } from '../data/stack';
+---
+
+<section id="skills" class="section stack section-divider" aria-labelledby="skills-title">
+  <div class="container">
+    <SectionHeader index="04" kicker="Stack" titleId="skills-title">
+      <Fragment slot="title">What I build <span class="serif accent-text">with.</span></Fragment>
+      The tools behind the projects above, grouped by where they sit in a system.
+    </SectionHeader>
+
+    <div class="bento">
+      {
+        stack.map((group) => (
+          <article class:list={['card group reveal', `g-${group.id}`]} data-spotlight aria-labelledby={`stack-${group.id}`}>
+            <header class="g-head">
+              <span class="g-icon">
+                <Icon name={group.icon} size={18} />
+              </span>
+              <div>
+                <h3 id={`stack-${group.id}`}>{group.title}</h3>
+                <p>{group.blurb}</p>
+              </div>
+            </header>
+            {group.items.some((item) => item.detail) ? (
+              <ul class="rows">
+                {group.items.map((item) => (
+                  <li>
+                    <Icon name={item.icon} size={17} />
+                    <span class="name">{item.name}</span>
+                    {item.detail && <span class="detail mono">{item.detail}</span>}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul class="chips">
+                {group.items.map((item) => (
+                  <li class="chip">
+                    <Icon name={item.icon} size={15} />
+                    {item.name}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 24px;
+  }
+
+  .g-cloud,
+  .g-web3 {
+    grid-column: span 2;
+  }
+
+  .g-head {
+    display: flex;
+    gap: 14px;
+  }
+
+  .g-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgb(var(--mint-rgb) / 0.25);
+    border-radius: 12px;
+    background: rgb(var(--mint-rgb) / 0.07);
+    color: var(--mint);
+  }
+
+  .g-head h3 {
+    font-size: 1.08rem;
+    letter-spacing: -0.018em;
+  }
+
+  .g-head p {
+    margin-top: 2px;
+    color: var(--text-3);
+    font-size: 0.86rem;
+  }
+
+  .rows {
+    display: grid;
+  }
+
+  .rows li {
+    display: grid;
+    grid-template-columns: 22px auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+    color: var(--text);
+    font-size: 0.93rem;
+  }
+
+  .rows li :global(.icon) {
+    color: var(--text-2);
+  }
+
+  .detail {
+    overflow: hidden;
+    color: var(--text-3);
+    font-size: 0.74rem;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgb(255 255 255 / 0.025);
+    color: var(--text);
+    font-size: 0.86rem;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+
+  .chip:hover {
+    border-color: var(--line-3);
+    background: rgb(255 255 255 / 0.05);
+  }
+
+  .chip :global(.icon) {
+    color: var(--text-2);
+  }
+
+  @media (max-width: 1020px) {
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .bento {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .g-cloud,
+    .g-web3 {
+      grid-column: auto;
+    }
+
+    .rows li {
+      grid-template-columns: 22px minmax(0, 1fr);
+    }
+
+    .detail {
+      grid-column: 2;
+      margin-top: -8px;
+      text-align: left;
+      white-space: normal;
+    }
+  }
+</style>

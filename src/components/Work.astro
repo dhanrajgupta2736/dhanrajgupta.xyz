@@ -1,0 +1,63 @@
+---
+import SectionHeader from './SectionHeader.astro';
+import FeaturedProject from './FeaturedProject.astro';
+import BrowserFrame from './BrowserFrame.astro';
+import BuildsGrid from './BuildsGrid.astro';
+import BenchBars from './visuals/BenchBars.astro';
+import PayoutSplit from './visuals/PayoutSplit.astro';
+import McpTools from './visuals/McpTools.astro';
+import InfraPanel from './visuals/InfraPanel.astro';
+import { featured, type FeaturedProject as Project } from '../data/projects';
+
+function get(id: string) {
+  const project = featured.find((p) => p.id === id);
+  if (!project) throw new Error(`Missing featured project: ${id}`);
+  return project;
+}
+
+function shot(project: Project) {
+  if (!project.shot) throw new Error(`Missing screenshot for ${project.id}`);
+  return project.shot;
+}
+
+const vasuki = get('vasuki');
+const quantmesh = get('quantmesh');
+const scanner = get('scanner');
+const aura = get('aura');
+const vasukiShot = shot(vasuki);
+const quantmeshShot = shot(quantmesh);
+const auraShot = shot(aura);
+---
+
+<section id="projects" class="section work section-divider" aria-labelledby="work-title">
+  <div class="container">
+    <SectionHeader index="02" kicker="Proof of work" titleId="work-title">
+      <Fragment slot="title">Systems I've <span class="serif accent-text">shipped.</span></Fragment>
+      Each one links to its code, its live deployment or its receipts: a pull request, an on-chain contract or a
+      certificate.
+    </SectionHeader>
+
+    <div class="featured">
+      <FeaturedProject project={vasuki}>
+        <BrowserFrame slot="visual" image={vasukiShot.image} alt={vasukiShot.alt} url={vasukiShot.url} />
+        <BenchBars slot="overlay" />
+      </FeaturedProject>
+
+      <FeaturedProject project={quantmesh} reverse>
+        <BrowserFrame slot="visual" image={quantmeshShot.image} alt={quantmeshShot.alt} url={quantmeshShot.url} />
+        <PayoutSplit slot="overlay" />
+      </FeaturedProject>
+
+      <FeaturedProject project={scanner}>
+        <InfraPanel slot="visual" />
+      </FeaturedProject>
+
+      <FeaturedProject project={aura} reverse>
+        <BrowserFrame slot="visual" image={auraShot.image} alt={auraShot.alt} url={auraShot.url} />
+        <McpTools slot="overlay" />
+      </FeaturedProject>
+    </div>
+
+    <BuildsGrid />
+  </div>
+</section>

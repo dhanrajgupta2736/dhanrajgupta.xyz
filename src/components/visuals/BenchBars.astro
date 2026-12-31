@@ -1,0 +1,143 @@
+---
+// VASUKI benchmark results from the project README (tests passing before -> after).
+const rows = [
+  { name: 'vasuki-security-lab', base: 6, total: 11 },
+  { name: 'Commando-X/vuln-bank', base: 16, total: 21 },
+  { name: 'vasuki-ledger-lab', base: 7, total: 10 },
+  { name: 'legacy release branch', base: 7, total: 13 },
+].map((r) => ({ ...r, pct: Math.round((r.base / r.total) * 1000) / 10 }));
+---
+
+<div class="ov glass bench">
+  <p class="ov-title">Tests passing · before → after patch</p>
+  <ul class="rows">
+    {
+      rows.map((r) => (
+        <li>
+          <div class="head">
+            <span class="name">{r.name}</span>
+            <span class="val mono">
+              {r.base}/{r.total} → <b>{r.total}/{r.total}</b>
+            </span>
+          </div>
+          <svg class="bar" viewBox="0 0 100 6" preserveAspectRatio="none" role="img" aria-label={`${r.base} of ${r.total} passing before, ${r.total} of ${r.total} after`}>
+            <rect class="track" x="0" y="0" width="100" height="6" />
+            <rect class="base" x="0" y="0" width={r.pct} height="6" />
+            <rect class="fix" x={r.pct} y="0" width={100 - r.pct} height="6" />
+          </svg>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="ov-foot legend">
+    <span><i class="sw sw-base"></i>passing before</span>
+    <span><i class="sw sw-fix"></i>fixed by VASUKI</span>
+    <span class="zero">0 regressions</span>
+  </p>
+</div>
+
+<style>
+  .rows {
+    display: grid;
+    gap: 12px;
+  }
+
+  .head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+    font-size: 0.78rem;
+  }
+
+  .name {
+    overflow: hidden;
+    color: var(--text-2);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .val {
+    flex: none;
+    color: var(--text-3);
+    font-size: 0.72rem;
+  }
+
+  .val b {
+    color: var(--mint);
+    font-weight: 600;
+  }
+
+  .bar {
+    width: 100%;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+  }
+
+  .track {
+    fill: rgb(255 255 255 / 0.07);
+  }
+
+  .base {
+    fill: rgb(255 255 255 / 0.3);
+  }
+
+  .fix {
+    fill: var(--mint);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+  }
+
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sw {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+
+  .sw-base {
+    background: rgb(255 255 255 / 0.3);
+  }
+
+  .sw-fix {
+    background: var(--mint);
+  }
+
+  .zero {
+    margin-left: auto;
+    color: var(--mint);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .bench {
+        view-timeline: --bench block;
+      }
+
+      .fix {
+        transform-box: fill-box;
+        transform-origin: left center;
+        animation: grow-x linear both;
+        animation-timeline: --bench;
+        animation-range: entry 40% cover 55%;
+      }
+    }
+  }
+
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+  }
+</style>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dhanrajgupta.xyz/sitemap-index.xml

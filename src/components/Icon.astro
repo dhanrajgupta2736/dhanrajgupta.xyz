@@ -1,0 +1,16 @@
+---
+import { iconSvg } from '../lib/icons';
+
+interface Props {
+  name: string;
+  size?: number;
+  class?: string;
+  strokeWidth?: number;
+  label?: string;
+}
+
+const { name, size, class: className, strokeWidth, label } = Astro.props;
+const svg = iconSvg(name, { size, className, strokeWidth, label });
+---
+
+<Fragment set:html={svg} />

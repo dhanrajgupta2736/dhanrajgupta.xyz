@@ -1,0 +1,275 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Mark from '../components/Mark.astro';
+import Footer from '../components/Footer.astro';
+import { profile, socials } from '../data/profile';
+import { exchanges, predictionMarkets, wallets, type LinkTile } from '../data/links';
+
+const instagram = { label: 'Instagram', handle: '@dhanraj.eth', icon: 'si:instagram', url: 'https://instagram.com/dhanraj.eth' };
+const profileLinks = [...socials.filter((s) => s.url), instagram];
+
+const groups: { id: string; title: string; note: string; items: LinkTile[] }[] = [
+  { id: 'exchanges', title: 'Exchanges I trade on', note: 'Referral links', items: exchanges },
+  { id: 'markets', title: 'Prediction markets', note: 'Referral links', items: predictionMarkets },
+  { id: 'wallets', title: 'Wallets I use', note: 'Official download pages', items: wallets },
+];
+---
+
+<Base
+  title="Links · Dhanraj Gupta"
+  description="Dhanraj Gupta's profiles, plus the crypto exchanges, prediction markets and wallets he uses."
+>
+  <main id="main" class="page">
+    <div class="wrap">
+      <a class="back mono" href="/"><Icon name="ArrowLeft" size={14} /> dhanrajgupta.xyz</a>
+
+      <header class="intro">
+        <Mark size={72} gid="mark-links" />
+        <h1>Dhanraj Gupta</h1>
+        <p>Cloud security &amp; Web3 infrastructure · @0101BTC · Nashik, India</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="/">Portfolio <Icon name="ArrowRight" size={16} /></a>
+          <a class="btn btn-ghost" href={profile.resume} target="_blank" rel="noopener">Résumé <Icon name="ArrowUpRight" size={16} class="icon-arrow" /></a>
+        </div>
+      </header>
+
+      <ul class="profiles" aria-label="Profiles">
+        {
+          profileLinks.map((s) => (
+            <li>
+              <a href={s.url} target="_blank" rel="noopener me">
+                <Icon name={s.icon} size={16} />
+                <span>{s.label}</span>
+                <span class="handle mono">{s.handle}</span>
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={`mailto:${profile.email}`}>
+            <Icon name="Mail" size={16} />
+            <span>Email</span>
+            <span class="handle mono">{profile.email}</span>
+          </a>
+        </li>
+      </ul>
+
+      {
+        groups.map((g) => (
+          <section class="group" id={g.id} aria-labelledby={`${g.id}-title`}>
+            <div class="g-head">
+              <h2 id={`${g.id}-title`}>{g.title}</h2>
+              <span class="mono">{g.note}</span>
+            </div>
+            <ul class="tiles">
+              {g.items.map((item) => (
+                <li>
+                  <a class="tile card" href={item.href} target="_blank" rel={g.id === 'wallets' ? 'noopener' : 'noopener sponsored'} data-spotlight>
+                    <span class="logo">{item.icon ? <Icon name={item.icon} size={18} /> : item.name.charAt(0)}</span>
+                    <span class="t-text">
+                      <span class="t-name">{item.name}</span>
+                      <span class="t-note">{item.note}</span>
+                    </span>
+                    <Icon name="ArrowUpRight" size={15} class="t-arrow" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+
+      <p class="disclaimer">
+        Exchange and prediction-market links are referral links, so signing up through them may earn me a bonus.
+        Availability depends on where you live, derivatives are high-risk, and nothing here is financial advice.
+      </p>
+    </div>
+  </main>
+  <Footer home={false} />
+</Base>
+
+<style>
+  .page {
+    position: relative;
+    padding: 56px var(--gutter) 96px;
+    background: radial-gradient(800px 500px at 50% -10%, rgb(var(--mint-rgb) / 0.12), transparent 70%);
+  }
+
+  .wrap {
+    width: min(100%, 640px);
+    margin-inline: auto;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-3);
+    font-size: 0.8rem;
+  }
+
+  .back:hover {
+    color: var(--text);
+  }
+
+  .intro {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    margin-top: 40px;
+    text-align: center;
+  }
+
+  .intro :global(.mark) {
+    margin-bottom: 8px;
+    border-radius: 20px;
+    box-shadow: 0 0 60px rgb(var(--mint-rgb) / 0.3);
+  }
+
+  h1 {
+    font-size: clamp(2rem, 6vw, 2.6rem);
+    letter-spacing: -0.04em;
+  }
+
+  .intro p {
+    color: var(--text-3);
+  }
+
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .profiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 40px;
+  }
+
+  .profiles a {
+    display: grid;
+    grid-template-columns: 18px auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.02);
+    color: var(--text);
+    font-size: 0.9rem;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+
+  .profiles a:hover {
+    border-color: var(--line-3);
+    background: rgb(255 255 255 / 0.05);
+  }
+
+  .handle {
+    overflow: hidden;
+    color: var(--text-3);
+    font-size: 0.72rem;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .group {
+    margin-top: 48px;
+    scroll-margin-top: 24px;
+  }
+
+  .g-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .g-head h2 {
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+  }
+
+  .g-head span {
+    color: var(--text-3);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .tile {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    transition: border-color 0.2s;
+  }
+
+  .tile:hover {
+    border-color: var(--line-2);
+  }
+
+  .logo {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line-2);
+    border-radius: 11px;
+    background: rgb(255 255 255 / 0.04);
+    color: var(--text);
+    font-weight: 650;
+  }
+
+  .t-text {
+    display: grid;
+  }
+
+  .t-name {
+    color: var(--text);
+    font-weight: 550;
+  }
+
+  .t-note {
+    color: var(--text-3);
+    font-size: 0.8rem;
+  }
+
+  .tile :global(.t-arrow) {
+    color: var(--text-3);
+  }
+
+  .disclaimer {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    color: var(--text-3);
+    font-size: 0.8rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 540px) {
+    .profiles,
+    .tiles {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

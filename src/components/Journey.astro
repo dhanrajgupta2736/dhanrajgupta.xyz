@@ -1,0 +1,221 @@
+---
+import Icon from './Icon.astro';
+import SectionHeader from './SectionHeader.astro';
+import { blocks } from '../data/journey';
+
+const tip = blocks[0]?.height ?? 0;
+---
+
+<section id="journey" class="section journey section-divider" aria-labelledby="journey-title">
+  <div class="container head-row">
+    <SectionHeader index="05" kicker="Timeline" titleId="journey-title">
+      <Fragment slot="title">Block by <span class="serif accent-text">block.</span></Fragment>
+      An append-only record of how I got here, newest first like a block explorer.
+    </SectionHeader>
+    <div class="controls" data-chain-controls hidden>
+      <button class="icon-btn" type="button" data-dir="-1" aria-label="Show newer blocks">
+        <Icon name="ChevronLeft" size={18} />
+      </button>
+      <button class="icon-btn" type="button" data-dir="1" aria-label="Show older blocks">
+        <Icon name="ChevronRight" size={18} />
+      </button>
+    </div>
+  </div>
+
+  <ol class="chain reveal" data-chain tabindex="0" aria-label="Timeline, newest first">
+    <li class="block pending">
+      <p class="b-head mono">
+        <span class="b-height">#{tip + 1}</span>
+        <span class="b-state"><span class="dot-live"></span>pending</span>
+      </p>
+      <h3>Your team?</h3>
+      <p class="b-detail">Open to remote internships and roles for 2027 in cloud security, backend and Web3 infrastructure.</p>
+      <a class="b-cta" href="#contact">Propose the next block <Icon name="ArrowRight" size={14} /></a>
+    </li>
+    {
+      blocks.map((b) => (
+        <li class:list={['block', b.kind && `is-${b.kind}`]}>
+          <p class="b-head mono">
+            <span class="b-height">{b.kind === 'genesis' ? 'genesis' : `#${b.height}`}</span>
+            <span>{b.date}</span>
+          </p>
+          <h3>{b.href ? <a class="b-link" href={b.href}>{b.title}</a> : b.title}</h3>
+          <p class="b-detail">{b.detail}</p>
+          <p class="b-foot mono">{b.height > 0 ? `prev #${b.height - 1}` : 'height 0'}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .head-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .controls {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    margin-bottom: clamp(40px, 6vw, 64px);
+  }
+
+  .chain {
+    --pad: max(var(--gutter), calc((100% - var(--container)) / 2));
+    display: flex;
+    gap: 34px;
+    padding: 8px var(--pad) 28px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--pad);
+    scroll-snap-type: x mandatory;
+    scrollbar-color: var(--line-3) transparent;
+    scrollbar-width: thin;
+  }
+
+  .chain:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .block {
+    position: relative;
+    display: flex;
+    flex: 0 0 268px;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.012));
+    scroll-snap-align: start;
+  }
+
+  .block + .block::before {
+    content: '';
+    position: absolute;
+    top: 34px;
+    left: -35px;
+    width: 34px;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--line-3) 0 5px, transparent 5px 9px);
+  }
+
+  .block + .block::after {
+    content: '';
+    position: absolute;
+    top: 30px;
+    left: -22px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--line-3);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .b-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--text-3);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .b-height {
+    color: var(--mint);
+    font-weight: 600;
+  }
+
+  .block h3 {
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+  }
+
+  .b-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .b-link:hover {
+    color: var(--mint);
+  }
+
+  .b-detail {
+    flex: 1;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  .b-foot {
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    color: var(--text-3);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+  }
+
+  .is-award {
+    border-color: rgb(var(--amber-rgb) / 0.3);
+  }
+
+  .is-award .b-height {
+    color: var(--amber);
+  }
+
+  .is-genesis {
+    border-color: rgb(var(--btc-rgb) / 0.35);
+    background: radial-gradient(120% 90% at 0% 0%, rgb(var(--btc-rgb) / 0.12), transparent 60%);
+  }
+
+  .is-genesis .b-height {
+    color: var(--btc);
+  }
+
+  .pending {
+    border: 1px dashed rgb(var(--mint-rgb) / 0.5);
+    background: radial-gradient(120% 90% at 0% 0%, rgb(var(--mint-rgb) / 0.1), transparent 60%);
+  }
+
+  .b-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--mint);
+  }
+
+  .b-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid rgb(var(--mint-rgb) / 0.2);
+    color: var(--mint);
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .b-cta:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 640px) {
+    .head-row {
+      display: block;
+    }
+
+    .controls {
+      display: none;
+    }
+
+    .block {
+      flex-basis: 78%;
+    }
+  }
+</style>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureVault — Create Account</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px 0; }
+
+    .auth-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+    }
+
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 28px;
+      animation: fadeUp 0.5s ease both;
+    }
+    .auth-logo-icon {
+      width: 64px; height: 64px;
+      background: linear-gradient(135deg, rgba(0,212,170,0.2), rgba(0,255,136,0.05));
+      border: 1px solid var(--teal-border);
+      border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem;
+      margin: 0 auto 16px;
+      box-shadow: 0 0 40px rgba(0,212,170,0.1);
+    }
+    .auth-logo h1 { font-size: 1.8rem; letter-spacing: -0.02em; }
+    .auth-logo h1 span { color: var(--teal); }
+    .auth-logo p { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: var(--shadow-card), 0 0 60px rgba(0,212,170,0.04);
+      animation: fadeUp 0.5s 0.1s ease both;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 120px; height: 120px;
+      background: radial-gradient(circle at top right, rgba(0,212,170,0.06), transparent 70%);
+      border-radius: 0 var(--radius-lg) 0 0;
+      pointer-events: none;
+    }
+
+    .auth-card h2 { font-size: 1.3rem; margin-bottom: 6px; }
+    .auth-card .subtitle { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 24px; }
+
+    .form-stack { display: flex; flex-direction: column; gap: 16px; }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      animation: fadeUp 0.5s 0.2s ease both;
+    }
+
+    /* Password strength meter */
+    .strength-bar {
+      height: 3px;
+      background: var(--border);
+      border-radius: 99px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .strength-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.3s ease, background 0.3s ease;
+      width: 0%;
+    }
+    .strength-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Master password info box */
+    .info-box {
+      background: rgba(0,212,170,0.05);
+      border: 1px solid var(--teal-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .info-box strong { color: var(--teal); }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div id="toast-container"></div>
+
+  <div class="auth-container">
+    <!-- Logo -->
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🔐</div>
+      <h1>Secure<span>Vault</span></h1>
+      <p>Encrypted · Decentralized · Yours</p>
+    </div>
+
+    <!-- Register Card -->
+    <div class="auth-card">
+      <h2>Create account</h2>
+      <p class="subtitle">// your vault awaits</p>
+
+      <!-- Error alert -->
+      <div class="alert alert-error mb-md" id="reg-error" role="alert">
+        <span>⚠</span>
+        <span id="reg-error-msg">Something went wrong.</span>
+      </div>
+
+      <form class="form-stack" id="register-form" novalidate>
+
+        <!-- Username -->
+        <div class="form-group">
+          <label class="form-label" for="username">Username</label>
+          <div class="input-wrapper">
+            <span class="input-icon">#</span>
+            <input
+              class="form-input"
+              type="text"
+              id="username"
+              placeholder="yourname"
+              autocomplete="username"
+              minlength="3"
+              maxlength="50"
+              required
+            />
+          </div>
+          <span class="form-error" id="username-error">Username must be 3–50 characters.</span>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label class="form-label" for="email">Email address</label>
+          <div class="input-wrapper">
+            <span class="input-icon">@</span>
+            <input
+              class="form-input"
+              type="email"
+              id="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+          <span class="form-error" id="email-error">Please enter a valid email.</span>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label class="form-label" for="password">Login password</label>
+          <div class="input-wrapper">
+            <span class="input-icon">⌗</span>
+            <input
+              class="form-input"
+              type="password"
+              id="password"
+              placeholder="Min. 8 characters"
+              autocomplete="new-password"
+              required
+            />
+            <button type="button" class="input-toggle" id="toggle-pass" aria-label="Toggle">👁</button>
+          </div>
+          <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+          <div class="strength-label" id="strength-label">Enter a password</div>
+          <span class="form-error" id="password-error">Password must be at least 8 characters.</span>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="form-group">
+          <label class="form-label" for="confirm-password">Confirm password</label>
+          <div class="input-wrapper">
+            <span class="input-icon">⌗</span>
+            <input
+              class="form-input"
+              type="password"
+              id="confirm-password"
+              placeholder="Repeat your password"
+              autocomplete="new-password"
+              required
+            />
+            <button type="button" class="input-toggle" id="toggle-confirm" aria-label="Toggle">👁</button>
+          </div>
+          <span class="form-error" id="confirm-error">Passwords do not match.</span>
+        </div>
+
+        <!-- Master password info -->
+        <div class="info-box">
+          ⚡ <strong>Important:</strong> After signing in, you'll set a <strong>Master Password</strong>.
+          This is <em>separate</em> from your login password and is used to encrypt your secrets.
+          It is <strong>never stored</strong> — not even on our servers.
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg" id="reg-btn">
+          <span id="reg-btn-text">Create Account</span>
+          <div class="spinner" id="reg-spinner"></div>
+        </button>
+
+      </form>
+
+      <div class="divider"></div>
+
+      <p class="text-center text-sm text-muted">
+        Already have an account?
+        <a href="login.html">Sign in →</a>
+      </p>
+    </div>
+
+    <p class="auth-footer">
+      🔒 Zero-knowledge architecture — your data is encrypted before it leaves your device.
+    </p>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script>
+    // Redirect if already logged in
+    Auth.requireGuest();
+
+    const form          = document.getElementById("register-form");
+    const usernameInput = document.getElementById("username");
+    const emailInput    = document.getElementById("email");
+    const passInput     = document.getElementById("password");
+    const confirmInput  = document.getElementById("confirm-password");
+    const regBtn        = document.getElementById("reg-btn");
+    const btnText       = document.getElementById("reg-btn-text");
+    const spinner       = document.getElementById("reg-spinner");
+    const errorBox      = document.getElementById("reg-error");
+    const errorMsg      = document.getElementById("reg-error-msg");
+
+    // Toggle password visibility
+    document.getElementById("toggle-pass").addEventListener("click", () => {
+      passInput.type = passInput.type === "password" ? "text" : "password";
+    });
+    document.getElementById("toggle-confirm").addEventListener("click", () => {
+      confirmInput.type = confirmInput.type === "password" ? "text" : "password";
+    });
+
+    // Password strength meter
+    passInput.addEventListener("input", () => {
+      const val = passInput.value;
+      const fill  = document.getElementById("strength-fill");
+      const label = document.getElementById("strength-label");
+
+      let score = 0;
+      if (val.length >= 8)  score++;
+      if (val.length >= 12) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      const levels = [
+        { pct: "0%",   color: "transparent", text: "Enter a password" },
+        { pct: "25%",  color: "#ff4757",     text: "Weak" },
+        { pct: "50%",  color: "#ffa502",     text: "Fair" },
+        { pct: "75%",  color: "#00d4aa",     text: "Good" },
+        { pct: "100%", color: "#00ff88",     text: "Strong 💪" },
+      ];
+
+      const level = levels[Math.min(score, 4)];
+      fill.style.width = level.pct;
+      fill.style.background = level.color;
+      label.textContent = val ? level.text : "Enter a password";
+      label.style.color = level.color || "var(--text-muted)";
+
+      passInput.classList.remove("error");
+      document.getElementById("password-error").classList.remove("show");
+    });
+
+    // Clear global error on any input change
+    [usernameInput, emailInput, passInput, confirmInput].forEach(el => {
+      el.addEventListener("input", () => errorBox.classList.remove("show"));
+    });
+
+    // Form submit
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const username = usernameInput.value.trim();
+      const email    = emailInput.value.trim();
+      const password = passInput.value;
+      const confirm  = confirmInput.value;
+
+      // Validation
+      let valid = true;
+
+      if (!username || username.length < 3 || username.length > 50) {
+        usernameInput.classList.add("error");
+        document.getElementById("username-error").classList.add("show");
+        valid = false;
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        emailInput.classList.add("error");
+        document.getElementById("email-error").classList.add("show");
+        valid = false;
+      }
+      if (!password || password.length < 8) {
+        passInput.classList.add("error");
+        document.getElementById("password-error").classList.add("show");
+        valid = false;
+      }
+      if (password !== confirm) {
+        confirmInput.classList.add("error");
+        document.getElementById("confirm-error").classList.add("show");
+        valid = false;
+      }
+      if (!valid) return;
+
+      // Loading state
+      regBtn.disabled = true;
+      btnText.textContent = "Creating account...";
+      spinner.classList.add("show");
+      errorBox.classList.remove("show");
+
+      const result = await AuthAPI.register({ username, email, password });
+
+      // Reset loading
+      regBtn.disabled = false;
+      btnText.textContent = "Create Account";
+      spinner.classList.remove("show");
+
+      if (result.success) {
+        Auth.setSession(result.token, result.user);
+        showToast("Account created! Setting up your vault...", "success");
+        setTimeout(() => {
+          window.location.href = "vault.html";
+        }, 1000);
+      } else {
+        errorMsg.textContent = result.message || "Registration failed. Please try again.";
+        errorBox.classList.add("show");
+      }
+    });
+  </script>
+
+</body>
+</html>

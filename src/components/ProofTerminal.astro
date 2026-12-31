@@ -1,0 +1,366 @@
+---
+import Icon from './Icon.astro';
+
+type Tone = 'mint' | 'blue' | 'amber' | 'violet' | 'orange' | 'rose' | 'dim';
+type Sequence = {
+  id: string;
+  tab: string;
+  header: string;
+  lines: { k: string; tone: Tone; v: string }[];
+  link: { label: string; href: string };
+};
+
+// Each log is a recap of a real recorded run (see the project READMEs).
+const sequences: Sequence[] = [
+  {
+    id: 'vasuki',
+    tab: 'vasuki',
+    header: 'vasuki → vasuki-security-lab@main',
+    lines: [
+      { k: 'RECON', tone: 'blue', v: '3 findings: SQLi, path traversal, profile access' },
+      { k: 'PROOF', tone: 'dim', v: 'baseline 6/11 passing · docker, network off' },
+      { k: 'FORGE', tone: 'orange', v: 'patch drafted with OCI Gemini 2.5 Flash' },
+      { k: 'SHIELD', tone: 'amber', v: 're-audit clean, no new findings' },
+      { k: 'PROOF', tone: 'mint', v: '11/11 passing · 0 regressions' },
+      { k: 'HERALD', tone: 'violet', v: '✓ draft PR #14 opened · 1m 38s' },
+    ],
+    link: { label: 'Open draft PR #14', href: 'https://github.com/dhanrajgupta2736/vasuki-security-lab/pull/14' },
+  },
+  {
+    id: 'x402',
+    tab: 'x402',
+    header: 'quantmesh → POST /api/v1/orchestrate { ALGO }',
+    lines: [
+      { k: 'CHECK', tone: 'blue', v: '5/5 workers ready before any payment' },
+      { k: '402', tone: 'amber', v: 'Payment Required · 0.007 USDC' },
+      { k: 'PAY', tone: 'violet', v: 'USDC transfer signed in Lute · Algorand' },
+      { k: 'VERIFY', tone: 'dim', v: 'GoPlausible facilitator: valid' },
+      { k: '200', tone: 'mint', v: '✓ fused signal, trade setup, on-chain receipt' },
+    ],
+    link: { label: 'Open the live terminal', href: 'https://qm.dhanrajgupta.xyz' },
+  },
+  {
+    id: 'lambda',
+    tab: 'lambda',
+    header: 'pump-short-scanner → aws ap-south-1',
+    lines: [
+      { k: 'CRON', tone: 'orange', v: 'rate(6h) → λ rank-tracker · top 1,000 coins' },
+      { k: 'CRON', tone: 'orange', v: 'rate(4h) → λ auto-logger · Binance, Bybit, OKX' },
+      { k: 'S3', tone: 'blue', v: 'snapshots/ · price, open interest, funding' },
+      { k: 'IAM', tone: 'amber', v: 'get/put/list on one bucket + CloudWatch' },
+      { k: 'COST', tone: 'mint', v: '✓ $0.00 a month on the AWS free tier' },
+    ],
+    link: { label: 'Read the scanner code', href: 'https://github.com/dhanrajgupta2736/pump-short-scanner' },
+  },
+];
+---
+
+<div class="term" data-terminal>
+  <span class="term-glow" aria-hidden="true"></span>
+  <div class="term-bar">
+    <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="term-title mono">proof.log</span>
+    <div class="term-tabs" role="tablist" aria-label="Project logs" hidden>
+      {
+        sequences.map((s, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${s.id}`}
+            aria-controls={`log-${s.id}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            {s.tab}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="term-body mono">
+    {
+      sequences.map((s, i) => (
+        <div class="term-seq" role="tabpanel" id={`log-${s.id}`} aria-labelledby={`tab-${s.id}`} hidden={i !== 0}>
+          <p class="term-head">
+            <span class="term-hash" aria-hidden="true">#</span>
+            <span class="visually-hidden">{s.header}</span>
+            <span class="term-typed" aria-hidden="true" data-type={s.header}>
+              {s.header}
+            </span>
+            <span class="term-caret" aria-hidden="true"></span>
+          </p>
+          <ol class="term-lines">
+            {s.lines.map((line) => (
+              <li class="term-line" data-line>
+                <span class:list={['term-k', `tone-${line.tone}`]}>{line.k}</span>
+                <span class="term-v">{line.v}</span>
+              </li>
+            ))}
+          </ol>
+          <a class="term-link" href={s.link.href} target="_blank" rel="noopener" data-line>
+            {s.link.label}
+            <Icon name="ArrowUpRight" size={14} />
+          </a>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="term-foot mono" aria-hidden="true">
+    <span class="dot-live"></span>
+    <span>verified runs</span>
+    <span class="term-progress"><i data-progress></i></span>
+  </div>
+</div>
+
+<style>
+  @property --angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+  }
+
+  .term {
+    position: relative;
+    border: 1px solid var(--line-2);
+    border-radius: 20px;
+    background: linear-gradient(180deg, #101318 0%, #0a0c0f 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 40px 100px -40px rgb(0 0 0 / 0.95),
+      0 0 80px -30px rgb(var(--mint-rgb) / 0.25);
+  }
+
+  .term-glow {
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--angle),
+      transparent 0 62%,
+      rgb(var(--mint-rgb) / 0.85) 76%,
+      rgb(var(--blue-rgb) / 0.7) 86%,
+      transparent 96%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    animation: term-spin 7s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes term-spin {
+    to {
+      --angle: 360deg;
+    }
+  }
+
+  .term-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 48px;
+    padding: 0 12px 0 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .term-dots {
+    display: flex;
+    gap: 7px;
+  }
+
+  .term-dots i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #2b3038;
+  }
+
+  .term-dots i:nth-child(1) {
+    background: #ff5f57;
+  }
+
+  .term-dots i:nth-child(2) {
+    background: #febc2e;
+  }
+
+  .term-dots i:nth-child(3) {
+    background: #28c840;
+  }
+
+  .term-title {
+    color: var(--text-3);
+    font-size: 0.78rem;
+  }
+
+  .term-tabs {
+    display: flex;
+    gap: 2px;
+    margin-left: auto;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgb(0 0 0 / 0.25);
+  }
+
+  .term-tabs button {
+    height: 28px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-3);
+    font: 500 0.75rem/1 var(--font-mono);
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+
+  .term-tabs button:hover {
+    color: var(--text);
+  }
+
+  .term-tabs button[aria-selected='true'] {
+    background: rgb(255 255 255 / 0.08);
+    color: var(--text);
+  }
+
+  .term-body {
+    min-height: 318px;
+    padding: 22px 22px 18px;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+  }
+
+  .term-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-height: 1.55em;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+
+  .term-hash {
+    color: var(--mint);
+  }
+
+  .term-caret {
+    display: inline-block;
+    width: 7px;
+    height: 1.05em;
+    margin-left: -4px;
+    align-self: center;
+    background: var(--mint);
+    animation: caret 1.05s steps(1) infinite;
+  }
+
+  [data-typing] .term-caret {
+    animation: none;
+  }
+
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .term-lines {
+    display: grid;
+    gap: 9px;
+  }
+
+  .term-line {
+    display: grid;
+    grid-template-columns: 7.2ch minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .term-k {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .term-v {
+    color: var(--text-2);
+  }
+
+  .term-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 18px;
+    color: var(--mint);
+    font-size: 0.78rem;
+  }
+
+  .term-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Lines are hidden only once the script starts animating. */
+  [data-anim] [data-line] {
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 0.35s var(--ease),
+      transform 0.35s var(--ease);
+  }
+
+  [data-anim] [data-line].is-on {
+    opacity: 1;
+    transform: none;
+  }
+
+  .term-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px 14px;
+    border-top: 1px solid var(--line);
+    color: var(--text-3);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+  }
+
+  .term-progress {
+    flex: 1;
+    height: 2px;
+    margin-left: 6px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--line);
+  }
+
+  .term-progress i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--mint), var(--blue));
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  @media (max-width: 520px) {
+    .term-title {
+      display: none;
+    }
+
+    .term-body {
+      min-height: 360px;
+      padding: 18px 16px 14px;
+      font-size: 0.75rem;
+    }
+
+    .term-line {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+</style>

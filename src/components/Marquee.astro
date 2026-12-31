@@ -1,0 +1,95 @@
+---
+import Icon from './Icon.astro';
+import { shippedOn } from '../data/stack';
+---
+
+<div class="marquee container">
+  <p class="marquee-label mono">Shipped on</p>
+  <div class="marquee-viewport">
+    {
+      [0, 1].map((copy) => (
+        <ul class="marquee-track" aria-hidden={copy === 1 ? 'true' : undefined}>
+          {shippedOn.map((item) => (
+            <li>
+              <Icon name={item.icon} size={18} />
+              <span>{item.name}</span>
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .marquee {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin-top: clamp(56px, 8vw, 96px);
+    animation: rise 1s 0.45s var(--ease-out) both;
+  }
+
+  .marquee-label {
+    flex: none;
+    color: var(--text-3);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .marquee-viewport {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .marquee-track {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 40px;
+    padding-right: 40px;
+    animation: marquee 48s linear infinite;
+  }
+
+  .marquee-viewport:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  .marquee-track li {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-3);
+    font-size: 0.95rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 0.2s;
+  }
+
+  .marquee-track li:hover {
+    color: var(--text);
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .marquee {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .marquee-viewport {
+      width: 100%;
+    }
+  }
+</style>

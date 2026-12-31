@@ -1,0 +1,318 @@
+---
+import Icon from './Icon.astro';
+import SectionHeader from './SectionHeader.astro';
+import { profile, socials } from '../data/profile';
+
+const channels = socials.filter((s) => ['linkedin', 'github', 'x', 'telegram', 'discord', 'devpost'].includes(s.id));
+---
+
+<section id="contact" class="section contact section-divider" aria-labelledby="contact-title">
+  <div class="contact-glow" aria-hidden="true"></div>
+  <div class="container grid">
+    <div class="copy">
+      <SectionHeader index="07" kicker="Contact" titleId="contact-title">
+        <Fragment slot="title">Let's build something <span class="serif accent-text">verifiable.</span></Fragment>
+        Hiring for cloud security, backend or Web3 infrastructure? Need a node operator, or a community lead who knows the
+        tech? Send a note and I'll reply within 24 hours.
+      </SectionHeader>
+
+      <div class="email reveal">
+        <a class="email-link" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <button class="icon-btn" type="button" data-copy={profile.email} aria-label="Copy email address" hidden>
+          <Icon name="Copy" size={16} class="icon-copy" />
+          <Icon name="Check" size={16} class="icon-done" />
+        </button>
+      </div>
+
+      <ul class="channels reveal">
+        {
+          channels.map((c) => (
+            <li>
+              {c.url ? (
+                <a class="channel" href={c.url} target="_blank" rel="noopener me">
+                  <Icon name={c.icon} size={16} />
+                  <span class="c-label">{c.label}</span>
+                  <span class="c-handle mono">{c.handle}</span>
+                  <Icon name="ArrowUpRight" size={14} class="c-arrow" />
+                </a>
+              ) : (
+                <div class="channel">
+                  <Icon name={c.icon} size={16} />
+                  <span class="c-label">{c.label}</span>
+                  <span class="c-handle mono">{c.handle}</span>
+                  <button class="c-copy" type="button" data-copy={c.handle} aria-label={`Copy ${c.label} username`} hidden>
+                    <Icon name="Copy" size={14} class="icon-copy" />
+                    <Icon name="Check" size={14} class="icon-done" />
+                  </button>
+                </div>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="meta mono reveal">
+        <Icon name="Clock" size={14} />
+        {profile.location.split(',')[0]} · {profile.timezone}
+      </p>
+    </div>
+
+    <form class="card form reveal" action={profile.formEndpoint} method="POST" data-contact-form>
+      <h3 class="form-title">Send a message</h3>
+      <div class="pair">
+        <div class="field">
+          <label for="cf-name">Name</label>
+          <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="100" />
+        </div>
+        <div class="field">
+          <label for="cf-email">Email</label>
+          <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="cf-subject">Subject <span class="opt">optional</span></label>
+        <input id="cf-subject" name="subject" type="text" maxlength="150" />
+      </div>
+      <div class="field">
+        <label for="cf-message">Message</label>
+        <textarea id="cf-message" name="message" rows="6" required maxlength="5000"></textarea>
+      </div>
+      <input type="hidden" name="_subject" value="New message from dhanrajgupta.xyz" />
+      <div class="hp" aria-hidden="true">
+        <label for="cf-gotcha">Leave this empty</label>
+        <input id="cf-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+      </div>
+      <div class="foot">
+        <button class="btn btn-primary" type="submit" data-submit>
+          Send message
+          <Icon name="Send" size={16} />
+        </button>
+        <p class="status" role="status" data-form-status></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .contact {
+    overflow: clip;
+  }
+
+  .contact-glow {
+    position: absolute;
+    right: -10%;
+    bottom: -30%;
+    z-index: -1;
+    width: 900px;
+    height: 900px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(var(--mint-rgb) / 0.12), transparent);
+    pointer-events: none;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(40px, 6vw, 88px);
+  }
+
+  .email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .email-link {
+    color: var(--text);
+    font-size: clamp(1.25rem, 2.4vw, 1.85rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    background-image: linear-gradient(var(--mint), var(--mint));
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 2px;
+    transition: background-size 0.35s var(--ease);
+    overflow-wrap: anywhere;
+  }
+
+  .email-link:hover {
+    background-size: 100% 2px;
+  }
+
+  .channels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 32px;
+  }
+
+  .channel {
+    display: grid;
+    grid-template-columns: 18px auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgb(255 255 255 / 0.02);
+    color: var(--text);
+    font-size: 0.9rem;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+
+  a.channel:hover {
+    border-color: var(--line-3);
+    background: rgb(255 255 255 / 0.05);
+  }
+
+  .c-label {
+    font-weight: 500;
+  }
+
+  .c-handle {
+    overflow: hidden;
+    color: var(--text-3);
+    font-size: 0.74rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .channel :global(.c-arrow) {
+    color: var(--text-3);
+  }
+
+  .c-copy {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+  }
+
+  .c-copy:hover {
+    color: var(--text);
+  }
+
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+    color: var(--text-3);
+    font-size: 0.78rem;
+  }
+
+  .form {
+    display: grid;
+    gap: 18px;
+    padding: clamp(22px, 3vw, 34px);
+    background:
+      radial-gradient(120% 60% at 100% 0%, rgb(var(--mint-rgb) / 0.06), transparent 60%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.012));
+  }
+
+  .form-title {
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .field {
+    display: grid;
+    gap: 8px;
+  }
+
+  .field label {
+    color: var(--text-2);
+    font-size: 0.84rem;
+    font-weight: 500;
+  }
+
+  .opt {
+    color: var(--text-3);
+    font-weight: 400;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.03);
+    color: var(--text);
+    font-size: 0.95rem;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s,
+      background-color 0.2s;
+  }
+
+  input:focus,
+  textarea:focus {
+    border-color: rgb(var(--mint-rgb) / 0.6);
+    outline: none;
+    background: rgb(255 255 255 / 0.05);
+    box-shadow: 0 0 0 4px rgb(var(--mint-rgb) / 0.12);
+  }
+
+  textarea {
+    min-height: 150px;
+    resize: vertical;
+  }
+
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 18px;
+  }
+
+  .status {
+    color: var(--text-2);
+    font-size: 0.88rem;
+  }
+
+  .status[data-state='ok'] {
+    color: var(--mint);
+  }
+
+  .status[data-state='error'] {
+    color: var(--rose);
+  }
+
+  @media (max-width: 960px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .channels,
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

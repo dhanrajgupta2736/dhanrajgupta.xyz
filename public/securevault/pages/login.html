@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureVault — Login</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <style>
+    /* ── Auth page layout ─────────────────────────────────── */
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+
+    .auth-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+    }
+
+    /* Logo header */
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 32px;
+      animation: fadeUp 0.5s ease both;
+    }
+    .auth-logo-icon {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, rgba(0,212,170,0.2), rgba(0,255,136,0.05));
+      border: 1px solid var(--teal-border);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin: 0 auto 16px;
+      box-shadow: 0 0 40px rgba(0,212,170,0.1);
+    }
+    .auth-logo h1 {
+      font-size: 1.8rem;
+      letter-spacing: -0.02em;
+    }
+    .auth-logo h1 span { color: var(--teal); }
+    .auth-logo p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Auth card */
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: var(--shadow-card), 0 0 60px rgba(0,212,170,0.04);
+      animation: fadeUp 0.5s 0.1s ease both;
+    }
+
+    .auth-card h2 {
+      font-size: 1.3rem;
+      margin-bottom: 6px;
+    }
+    .auth-card .subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .form-stack { display: flex; flex-direction: column; gap: 18px; }
+
+    /* Corner accent */
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 120px; height: 120px;
+      background: radial-gradient(circle at top right, rgba(0,212,170,0.06), transparent 70%);
+      border-radius: 0 var(--radius-lg) 0 0;
+      pointer-events: none;
+    }
+    .auth-card { position: relative; overflow: hidden; }
+
+    /* Footer */
+    .auth-footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      animation: fadeUp 0.5s 0.2s ease both;
+    }
+
+    /* Decorative line */
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 4px 0;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .auth-divider span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* Blockchain badge */
+    .chain-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,212,170,0.05);
+      border: 1px solid var(--teal-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+    .chain-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 6px var(--teal);
+      animation: pulse 2s infinite;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div id="toast-container"></div>
+
+  <div class="auth-container">
+    <!-- Logo -->
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🔐</div>
+      <h1>Secure<span>Vault</span></h1>
+      <p>Encrypted · Decentralized · Yours</p>
+    </div>
+
+    <!-- Login Card -->
+    <div class="auth-card">
+      <h2>Welcome back</h2>
+      <p class="subtitle">// sign in to access your vault</p>
+
+      <!-- Blockchain badge -->
+      <div class="chain-badge">
+        <div class="chain-dot"></div>
+        <span>Sepolia testnet audit trail active</span>
+      </div>
+
+      <!-- Error alert -->
+      <div class="alert alert-error mb-md" id="login-error" role="alert">
+        <span>⚠</span>
+        <span id="login-error-msg">Invalid credentials.</span>
+      </div>
+
+      <!-- Form -->
+      <form class="form-stack" id="login-form" novalidate>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email address</label>
+          <div class="input-wrapper">
+            <span class="input-icon">@</span>
+            <input
+              class="form-input"
+              type="email"
+              id="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+          <span class="form-error" id="email-error">Please enter a valid email.</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-wrapper">
+            <span class="input-icon">⌗</span>
+            <input
+              class="form-input"
+              type="password"
+              id="password"
+              placeholder="Your login password"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" class="input-toggle" id="toggle-password" aria-label="Toggle password">👁</button>
+          </div>
+          <span class="form-error" id="password-error">Password is required.</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg" id="login-btn">
+          <span id="login-btn-text">Access Vault</span>
+          <div class="spinner" id="login-spinner"></div>
+        </button>
+
+      </form>
+
+      <div class="divider"></div>
+
+      <div class="auth-divider"><span>don't have an account?</span></div>
+
+      <a href="register.html" class="btn btn-ghost btn-full mt-sm">
+        Create Account
+      </a>
+    </div>
+
+    <p class="auth-footer">
+      🔒 All secrets are AES-encrypted in your browser.<br/>
+      The server never sees your plaintext data.
+    </p>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script>
+    // Redirect if already logged in
+    Auth.requireGuest();
+
+    const form        = document.getElementById("login-form");
+    const emailInput  = document.getElementById("email");
+    const passInput   = document.getElementById("password");
+    const loginBtn    = document.getElementById("login-btn");
+    const btnText     = document.getElementById("login-btn-text");
+    const spinner     = document.getElementById("login-spinner");
+    const errorBox    = document.getElementById("login-error");
+    const errorMsg    = document.getElementById("login-error-msg");
+
+    // Toggle password visibility
+    document.getElementById("toggle-password").addEventListener("click", () => {
+      const isPassword = passInput.type === "password";
+      passInput.type = isPassword ? "text" : "password";
+    });
+
+    // Clear errors on input
+    emailInput.addEventListener("input", () => {
+      emailInput.classList.remove("error");
+      document.getElementById("email-error").classList.remove("show");
+      errorBox.classList.remove("show");
+    });
+    passInput.addEventListener("input", () => {
+      passInput.classList.remove("error");
+      document.getElementById("password-error").classList.remove("show");
+      errorBox.classList.remove("show");
+    });
+
+    // Form submit
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const email    = emailInput.value.trim();
+      const password = passInput.value;
+
+      // Basic validation
+      let valid = true;
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        emailInput.classList.add("error");
+        document.getElementById("email-error").classList.add("show");
+        valid = false;
+      }
+      if (!password) {
+        passInput.classList.add("error");
+        document.getElementById("password-error").classList.add("show");
+        valid = false;
+      }
+      if (!valid) return;
+
+      // Show loading state
+      loginBtn.disabled = true;
+      btnText.textContent = "Signing in...";
+      spinner.classList.add("show");
+      errorBox.classList.remove("show");
+
+      const result = await AuthAPI.login({ email, password });
+
+      // Reset loading state
+      loginBtn.disabled = false;
+      btnText.textContent = "Access Vault";
+      spinner.classList.remove("show");
+
+      if (result.success) {
+        // Save session
+        Auth.setSession(result.token, result.user);
+        showToast("Welcome back, " + result.user.username + "!", "success");
+
+        // Short delay so user sees the toast, then redirect
+        setTimeout(() => {
+          window.location.href = "vault.html";
+        }, 800);
+      } else {
+        errorMsg.textContent = result.message || "Login failed. Please try again.";
+        errorBox.classList.add("show");
+        passInput.value = "";
+        passInput.focus();
+      }
+    });
+
+    // Allow pressing Enter to submit
+    passInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") form.dispatchEvent(new Event("submit"));
+    });
+  </script>
+
+</body>
+</html>

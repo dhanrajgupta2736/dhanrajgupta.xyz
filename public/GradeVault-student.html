@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Dashboard · GradeVault</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0f; --surface: #12121a; --surface2: #1a1a24;
+      --gold: #c9a84c; --gold-light: #f0d080; --gold-dim: #7a6330;
+      --white: #f5f0e8; --muted: #6b6570; --border: rgba(201,168,76,0.15);
+    }
+    html, body { min-height: 100%; background: var(--bg); color: var(--white); font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background: radial-gradient(ellipse 60% 40% at 10% 10%, rgba(201,168,76,0.05) 0%, transparent 60%),
+                  radial-gradient(ellipse 50% 50% at 90% 90%, rgba(100,60,180,0.04) 0%, transparent 60%);
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.3;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative; z-index: 10;
+      background: rgba(10,10,15,0.85);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      padding: 0 32px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .header-left { display: flex; align-items: center; gap: 14px; }
+    .header-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(201,168,76,0.12); border: 1px solid rgba(201,168,76,0.25);
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
+    }
+    .header-title { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; }
+    .header-sub   { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 1px; }
+    .btn-logout {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--muted); background: none;
+      border: 1px solid var(--border); border-radius: 999px; padding: 7px 16px;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .btn-logout:hover { color: var(--gold); border-color: rgba(201,168,76,0.4); }
+
+    /* ── MAIN ── */
+    main { position: relative; z-index: 1; max-width: 1100px; margin: 36px auto; padding: 0 24px; }
+
+    /* ── PAGE TITLE ── */
+    .page-title {
+      font-family: 'Playfair Display', serif; font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 900; letter-spacing: -0.01em; margin-bottom: 4px;
+    }
+    .page-title .accent {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dim));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .page-sub { font-size: 13px; color: var(--muted); font-weight: 300; margin-bottom: 32px; }
+
+    /* ── STAT CARDS ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 32px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px 24px; position: relative; overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .stat-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(201,168,76,0.06), transparent 70%);
+      pointer-events: none;
+    }
+    .stat-card:hover { border-color: rgba(201,168,76,0.3); transform: translateY(-3px); }
+    .stat-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-bottom: 10px; }
+    .stat-value { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--gold); line-height: 1; }
+    .stat-sub   { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 300; }
+
+    /* ── MARKS TABLE CARD ── */
+    .table-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden;
+      position: relative;
+    }
+    .table-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(201,168,76,0.4), transparent);
+    }
+    .table-header {
+      padding: 24px 28px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .table-header-left {}
+    .table-heading { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; }
+    .table-heading-sub { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 300; }
+    .gold-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--gold); background: rgba(201,168,76,0.08);
+      border: 1px solid rgba(201,168,76,0.2); border-radius: 999px; padding: 5px 12px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: rgba(201,168,76,0.04); }
+    th {
+      padding: 12px 20px; text-align: left;
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em;
+      color: var(--gold); font-weight: 500; border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 15px 20px; font-size: 14px; color: var(--white);
+      border-bottom: 1px solid rgba(201,168,76,0.05); font-weight: 300;
+    }
+    td strong { font-weight: 500; color: var(--gold); font-size: 13px; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: rgba(201,168,76,0.03); }
+
+    .mark-num { font-weight: 500; color: var(--white); }
+    .mark-max { font-size: 11px; color: var(--muted); }
+
+    /* total badges */
+    .total-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 42px; height: 28px; border-radius: 8px;
+      font-size: 13px; font-weight: 600;
+    }
+    .total-green  { background: rgba(34,197,94,0.12);  color: #4ade80; border: 1px solid rgba(34,197,94,0.2); }
+    .total-yellow { background: rgba(234,179,8,0.12);  color: #facc15; border: 1px solid rgba(234,179,8,0.2); }
+    .total-red    { background: rgba(239,68,68,0.12);  color: #f87171; border: 1px solid rgba(239,68,68,0.2); }
+
+    /* loading */
+    .loading { text-align: center; padding: 64px; color: var(--muted); }
+    .spinner {
+      width: 36px; height: 36px; border: 2px solid rgba(201,168,76,0.15);
+      border-top-color: var(--gold); border-radius: 50%;
+      animation: spin 0.9s linear infinite; margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .gold-divider { width: 60px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 0 auto; }
+
+    @media (max-width: 700px) { th, td { padding: 10px 12px; } }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <div class="header-icon">🎓</div>
+      <div>
+        <div class="header-title">Student Portal</div>
+        <div class="header-sub" id="header-sub">Loading...</div>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="logout()">← Logout</button>
+  </header>
+
+  <main>
+    <div class="page-title">Your <span class="accent">Academic</span> Record</div>
+    <div class="page-sub" id="page-sub">Loading marks...</div>
+
+    <!-- Stat cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">PRN</div>
+        <div class="stat-value" style="font-size:1.1rem;margin-top:4px" id="s-prn">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Grand Total</div>
+        <div class="stat-value" id="s-total">—</div>
+        <div class="stat-sub">across all subjects</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Average / Subject</div>
+        <div class="stat-value" id="s-avg">—</div>
+        <div class="stat-sub">out of 50</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Best Subject</div>
+        <div class="stat-value" style="font-size:1rem;margin-top:4px" id="s-best">—</div>
+      </div>
+    </div>
+
+    <!-- Marks table -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-header-left">
+          <div class="table-heading">Marks Sheet</div>
+          <div class="table-heading-sub">Subject-wise CIA breakdown · Academic Year 2024–25</div>
+        </div>
+        <div class="gold-badge"><span>●</span> Live Data</div>
+      </div>
+      <div class="table-wrap">
+        <div id="table-container">
+          <div class="loading"><div class="spinner"></div>Fetching your marks...</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API  = 'https://marks-management-system-efvy.onrender.com';
+    const user = JSON.parse(sessionStorage.getItem('user') || 'null');
+    if (!user || user.role !== 'student') window.location.href = 'GradeVault-login.html';
+
+    document.getElementById('header-sub').textContent = user.name + '  ·  PRN: ' + user.prn;
+    document.getElementById('page-sub').textContent   = user.branch;
+    document.getElementById('s-prn').textContent      = user.prn;
+
+    async function loadMarks() {
+      try {
+        const res  = await fetch(API + '/api/marks', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({prn: user.prn}) });
+        const data = await res.json();
+
+        if (!data.success || !data.marks.length) {
+          document.getElementById('table-container').innerHTML = '<div class="loading">No marks found yet. Please contact your faculty.</div>';
+          return;
+        }
+
+        const grandTotal = data.marks.reduce((s, m) => s + m.total, 0);
+        const avg        = (grandTotal / data.marks.length).toFixed(1);
+        const best       = [...data.marks].sort((a,b) => b.total - a.total)[0];
+
+        document.getElementById('s-total').textContent = grandTotal;
+        document.getElementById('s-avg').textContent   = avg;
+        document.getElementById('s-best').textContent  = best.code;
+
+        const rows = data.marks.map(m => `
+          <tr>
+            <td><strong>${m.code}</strong></td>
+            <td style="max-width:220px;font-size:13px">${m.name}</td>
+            <td><span class="mark-num">${m.cia1}</span> <span class="mark-max">/ 10</span></td>
+            <td><span class="mark-num">${m.cia2}</span> <span class="mark-max">/ 50</span></td>
+            <td><span class="mark-num">${m.cia2c}</span> <span class="mark-max">/ 20</span></td>
+            <td><span class="mark-num">${m.cia3}</span> <span class="mark-max">/ 10</span></td>
+            <td><span class="mark-num">${m.cia4}</span> <span class="mark-max">/ 10</span></td>
+            <td><span class="total-badge ${totalClass(m.total)}">${m.total}</span></td>
+          </tr>`).join('');
+
+        document.getElementById('table-container').innerHTML = `
+          <table>
+            <thead><tr>
+              <th>Code</th><th>Course Name</th>
+              <th>CIA 1</th><th>CIA 2</th><th>CIA 2 Conv.</th>
+              <th>CIA 3</th><th>CIA 4</th><th>Total</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+
+      } catch(e) {
+        document.getElementById('table-container').innerHTML = '<div class="loading">Error loading marks. Please try again.</div>';
+      }
+    }
+
+    function totalClass(t) { return t >= 40 ? 'total-green' : t >= 30 ? 'total-yellow' : 'total-red'; }
+    function logout() { sessionStorage.clear(); window.location.href = 'GradeVault-login.html'; }
+
+    loadMarks();
+  </script>
+
+</body>
+</html>

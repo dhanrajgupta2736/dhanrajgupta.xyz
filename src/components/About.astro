@@ -1,0 +1,164 @@
+---
+import Icon from './Icon.astro';
+import SectionHeader from './SectionHeader.astro';
+import { profile } from '../data/profile';
+
+const glance = [
+  { k: 'Based in', v: `Nashik, India · ${profile.timezone}` },
+  { k: 'Studying', v: `${profile.education.degree}, ${profile.education.years}` },
+  { k: 'CGPA', v: profile.education.cgpa },
+  { k: 'Focus', v: 'Cloud security · Web3 infrastructure · AI agents' },
+  { k: 'Languages', v: 'English, Hindi' },
+  { k: 'Works', v: 'Remote, or on-site in Nashik' },
+];
+
+const now = [
+  { icon: 'Search', text: 'Looking for remote internships and roles for 2027 in cloud security, backend and Web3 infrastructure, plus Web3 community and ecosystem work.' },
+  { icon: 'Server', text: 'Running testnet nodes and writing #ChainSeSamjho explainers.' },
+  { icon: 'BadgeCheck', text: 'Working through cloud and security certifications over the winter break.' },
+];
+---
+
+<section id="about" class="section about" aria-labelledby="about-title">
+  <div class="container about-grid">
+    <div class="about-copy">
+      <SectionHeader index="01" kicker="About" titleId="about-title">
+        <Fragment slot="title">Cloud security by degree, <span class="serif accent-text nowrap">crypto-native</span> since 2020.</Fragment>
+      </SectionHeader>
+      <div class="prose reveal">
+        <p>
+          I'm Dhanraj, a third-year Computer Science student at <strong>Sandip University</strong> in Nashik, specializing in
+          Cloud Technology &amp; Information Security. I've been in crypto since 2020, and since 2024 I've run validator and
+          AI-compute nodes for <strong>Gensyn, 0G, Aztec and Ritual</strong> on Linux VPSs.
+        </p>
+        <p>
+          In 2026 I shipped ten hackathon and challenge builds across AWS, Oracle Cloud, Google Cloud, Algorand and
+          Avalanche. My favorite ones follow the same rule: <strong>don't trust the output, verify it.</strong> VASUKI opens
+          a pull request only after its patch passes the tests in a locked-down Docker sandbox. QuantMesh charges only after
+          every agent has answered, then settles on-chain with a receipt.
+        </p>
+        <p>
+          I also write <strong>#ChainSeSamjho</strong>, plain-language breakdowns of Web3 security incidents and market
+          infrastructure.
+        </p>
+      </div>
+    </div>
+
+    <aside class="about-side" aria-label="Quick facts">
+      <div class="card glance reveal" data-spotlight>
+        <h3 class="mini-title"><Icon name="ScanLine" size={14} /> At a glance</h3>
+        <dl>
+          {
+            glance.map((row) => (
+              <div class="row">
+                <dt>{row.k}</dt>
+                <dd>{row.v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <div class="card now reveal" data-spotlight>
+        <h3 class="mini-title"><span class="dot-live"></span> Now · Winter 2026</h3>
+        <ul>
+          {
+            now.map((item) => (
+              <li>
+                <Icon name={item.icon} size={16} class="now-icon" />
+                <span>{item.text}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    align-items: start;
+    gap: clamp(40px, 6vw, 96px);
+  }
+
+  .prose {
+    display: grid;
+    gap: 20px;
+    max-width: 640px;
+    font-size: 1.0625rem;
+    line-height: 1.8;
+  }
+
+  .prose strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .about-side {
+    position: sticky;
+    top: 100px;
+    display: grid;
+    gap: 16px;
+  }
+
+  .glance,
+  .now {
+    padding: 24px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 16px;
+    padding: 11px 0;
+    border-top: 1px solid var(--line);
+    font-size: 0.9rem;
+  }
+
+  .row:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .row:last-child {
+    padding-bottom: 0;
+  }
+
+  dt {
+    color: var(--text-3);
+  }
+
+  dd {
+    color: var(--text);
+  }
+
+  .now ul {
+    display: grid;
+    gap: 14px;
+  }
+
+  .now li {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 12px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .now li :global(.now-icon) {
+    margin-top: 3px;
+    color: var(--mint);
+  }
+
+  @media (max-width: 960px) {
+    .about-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .about-side {
+      position: static;
+    }
+  }
+</style>

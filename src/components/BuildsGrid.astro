@@ -1,0 +1,240 @@
+---
+import Icon from './Icon.astro';
+import { builds, buildCategories, type LinkKind } from '../data/projects';
+
+const labelFor = Object.fromEntries(buildCategories.map((c) => [c.id, c.label]));
+const counts = Object.fromEntries(
+  buildCategories.map((c) => [c.id, builds.filter((b) => b.categories.includes(c.id)).length]),
+);
+
+const linkIcon: Record<LinkKind, string> = {
+  code: 'si:github',
+  live: 'Globe',
+  proof: 'BadgeCheck',
+  post: 'si:devpost',
+};
+
+const isExternal = (href: string) => href.startsWith('http');
+---
+
+<div class="builds" aria-labelledby="builds-title">
+  <div class="builds-head reveal">
+    <div>
+      <h3 class="builds-title" id="builds-title">More builds</h3>
+      <p class="builds-sub">Hackathon entries, coursework that went further, and tools I wrote for myself.</p>
+    </div>
+    <div class="filters" role="group" aria-label="Filter builds by category" data-filter-bar hidden>
+      <button type="button" aria-pressed="true" data-filter="all">All <span class="count mono">{builds.length}</span></button>
+      {
+        buildCategories.map((c) => (
+          <button type="button" aria-pressed="false" data-filter={c.id}>
+            {c.label} <span class="count mono">{counts[c.id]}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <ul class="grid" data-builds>
+    {
+      builds.map((b) => (
+        <li class="build card reveal" data-tags={b.categories.join(' ')} data-spotlight>
+          <div class="top mono">
+            <span>{b.date}</span>
+            <span class="cats">{b.categories.map((c) => labelFor[c]).join(' · ')}</span>
+          </div>
+          <h4 class="title">{b.title}</h4>
+          <p class="summary">{b.summary}</p>
+          <ul class="tag-list" aria-label="Tech stack">
+            {b.tags.map((t) => <li class="tag">{t}</li>)}
+          </ul>
+          <div class="links">
+            {b.links.map((link) => (
+              <a
+                class="blink"
+                href={link.href}
+                target={isExternal(link.href) ? '_blank' : undefined}
+                rel={isExternal(link.href) ? 'noopener' : undefined}
+                aria-label={`${b.title}: ${link.label}`}
+              >
+                <Icon name={linkIcon[link.kind]} size={14} />
+                {link.label}
+                <Icon name="ArrowUpRight" size={13} class="icon-arrow" />
+              </a>
+            ))}
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .builds {
+    margin-top: clamp(72px, 9vw, 112px);
+  }
+
+  .builds-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 32px;
+    margin-bottom: 28px;
+  }
+
+  .builds-title {
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+    letter-spacing: -0.032em;
+  }
+
+  .builds-sub {
+    margin-top: 8px;
+    color: var(--text-3);
+    font-size: 0.95rem;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.02);
+  }
+
+  .filters button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+
+  .filters button:hover {
+    color: var(--text);
+  }
+
+  .filters button[aria-pressed='true'] {
+    background: var(--text);
+    color: #07080a;
+  }
+
+  .count {
+    font-size: 0.68rem;
+    opacity: 0.6;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .build {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px;
+    transition:
+      transform 0.35s var(--ease),
+      border-color 0.35s;
+  }
+
+  .build:hover {
+    border-color: var(--line-2);
+    transform: translateY(-3px);
+  }
+
+  .build:global(.is-in) {
+    animation: card-in 0.45s var(--ease-out) both;
+  }
+
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+  }
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--text-3);
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+  }
+
+  .cats {
+    color: var(--mint);
+    text-align: right;
+  }
+
+  .title {
+    font-size: 1.22rem;
+    letter-spacing: -0.022em;
+  }
+
+  .summary {
+    flex: 1;
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+
+  .blink {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 500;
+  }
+
+  .blink:hover {
+    color: var(--mint);
+  }
+
+  .blink :global(.icon-arrow) {
+    color: var(--text-3);
+    transition: transform 0.25s var(--ease);
+  }
+
+  .blink:hover :global(.icon-arrow) {
+    transform: translate(2px, -2px);
+  }
+
+  @media (max-width: 1020px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .filters {
+      border-radius: 18px;
+    }
+  }
+</style>

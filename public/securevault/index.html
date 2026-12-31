@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureVault</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .loading {
+      text-align: center;
+      animation: fadeIn 0.3s ease;
+    }
+    .loading-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      display: block;
+    }
+    .loading p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+    }
+    .loading-bar {
+      width: 120px;
+      height: 2px;
+      background: var(--border);
+      border-radius: 99px;
+      margin: 16px auto 0;
+      overflow: hidden;
+    }
+    .loading-bar-fill {
+      height: 100%;
+      background: var(--teal);
+      border-radius: 99px;
+      animation: loadBar 0.8s ease forwards;
+    }
+    @keyframes loadBar {
+      from { width: 0%; }
+      to   { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="loading">
+    <span class="loading-icon">🔐</span>
+    <p>INITIALIZING SECUREVAULT</p>
+    <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    // After a brief animation, route based on auth state
+    setTimeout(() => {
+      if (Auth.isLoggedIn()) {
+        window.location.href = "pages/vault.html";
+      } else {
+        window.location.href = "pages/login.html";
+      }
+    }, 900);
+  </script>
+
+</body>
+</html>

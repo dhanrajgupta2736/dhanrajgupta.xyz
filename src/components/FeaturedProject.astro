@@ -1,0 +1,349 @@
+---
+import Icon from './Icon.astro';
+import type { FeaturedProject, LinkKind } from '../data/projects';
+
+interface Props {
+  project: FeaturedProject;
+  reverse?: boolean;
+}
+
+const { project: p, reverse = false } = Astro.props;
+const hasOverlay = Astro.slots.has('overlay');
+
+const linkIcon: Record<LinkKind, string> = {
+  code: 'si:github',
+  live: 'Globe',
+  proof: 'BadgeCheck',
+  post: 'si:devpost',
+};
+---
+
+<article class:list={['fp', { 'is-reverse': reverse }]} id={p.id} data-accent={p.accent} aria-labelledby={`${p.id}-title`}>
+  <div class="fp-copy reveal">
+    <p class="fp-kicker mono">
+      <span class="fp-num">{p.num}</span>
+      <span class="fp-rule" aria-hidden="true"></span>
+      <span>{p.kicker}</span>
+    </p>
+    <h3 class="fp-title" id={`${p.id}-title`}>{p.title}</h3>
+    <p class="fp-tagline">{p.tagline}</p>
+    <p class="fp-desc">{p.description}</p>
+
+    <ol class="flow mono" aria-label="How it works">
+      {p.flow.map((step) => <li><span>{step}</span></li>)}
+    </ol>
+
+    <dl class="fp-metrics">
+      {
+        p.metrics.map((m) => (
+          <div>
+            <dt>{m.label}</dt>
+            <dd>{m.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <ul class="tag-list fp-stack" aria-label="Tech stack">
+      {p.stack.map((s) => <li class="tag">{s}</li>)}
+    </ul>
+
+    <div class="fp-links">
+      {
+        p.links.map((link) => (
+          <a
+            class:list={['btn btn-sm btn-ghost', { 'btn-proof': link.kind === 'proof' }]}
+            href={link.href}
+            target="_blank"
+            rel="noopener"
+          >
+            <Icon name={linkIcon[link.kind]} size={15} />
+            {link.label}
+            <Icon name="ArrowUpRight" size={14} class="icon-arrow" />
+          </a>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class:list={['fp-visual reveal', { 'has-overlay': hasOverlay }]}>
+    <div class="fp-glow" aria-hidden="true"></div>
+    <div class="fp-frame">
+      <slot name="visual" />
+    </div>
+    {
+      hasOverlay && (
+        <div class="fp-overlay">
+          <slot name="overlay" />
+        </div>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .fp {
+    --ac: var(--mint-rgb);
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: center;
+    gap: clamp(40px, 5.5vw, 80px);
+    padding-block: clamp(56px, 7vw, 96px);
+  }
+
+  .fp + .fp {
+    border-top: 1px solid var(--line);
+  }
+
+  .fp[data-accent='amber'] {
+    --ac: var(--amber-rgb);
+  }
+
+  .fp[data-accent='violet'] {
+    --ac: var(--violet-rgb);
+  }
+
+  .fp[data-accent='orange'] {
+    --ac: var(--orange-rgb);
+  }
+
+  .fp[data-accent='cyan'] {
+    --ac: var(--cyan-rgb);
+  }
+
+  .is-reverse .fp-copy {
+    order: 2;
+  }
+
+  .fp-kicker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-3);
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+  }
+
+  .fp-num {
+    color: rgb(var(--ac));
+    font-weight: 600;
+  }
+
+  .fp-rule {
+    width: 28px;
+    height: 1px;
+    background: rgb(var(--ac) / 0.6);
+  }
+
+  .fp-title {
+    margin-top: 18px;
+    font-size: clamp(2.3rem, 4vw, 3.3rem);
+    letter-spacing: -0.042em;
+  }
+
+  .fp-tagline {
+    margin-top: 10px;
+    color: var(--text);
+    font-family: var(--font-serif);
+    font-size: clamp(1.35rem, 2vw, 1.65rem);
+    font-style: italic;
+    line-height: 1.25;
+  }
+
+  .fp-desc {
+    margin-top: 18px;
+    line-height: 1.75;
+  }
+
+  .flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 24px;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .flow li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-2);
+  }
+
+  .flow li + li::before {
+    content: '→';
+    color: var(--text-3);
+  }
+
+  .flow span {
+    padding: 6px 9px;
+    border: 1px solid rgb(var(--ac) / 0.28);
+    border-radius: 8px;
+    background: rgb(var(--ac) / 0.07);
+  }
+
+  .fp-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 28px;
+    border-block: 1px solid var(--line);
+  }
+
+  .fp-metrics > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 18px 14px 18px 0;
+  }
+
+  .fp-metrics > div + div {
+    padding-left: 16px;
+    border-left: 1px solid var(--line);
+  }
+
+  .fp-metrics dd {
+    color: var(--text);
+    font-size: clamp(1.35rem, 2.1vw, 1.7rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  .fp-metrics dt {
+    color: var(--text-3);
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .fp-stack {
+    margin-top: 24px;
+  }
+
+  .fp-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .btn-proof {
+    border-color: rgb(var(--ac) / 0.4);
+    background: rgb(var(--ac) / 0.08);
+  }
+
+  .btn-proof:hover {
+    border-color: rgb(var(--ac) / 0.7);
+    background: rgb(var(--ac) / 0.14);
+  }
+
+  .fp-visual {
+    position: relative;
+  }
+
+  .fp-visual.has-overlay {
+    padding-bottom: 40px;
+  }
+
+  .fp-glow {
+    position: absolute;
+    inset: 6% -4% 0 4%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(var(--ac) / 0.22), transparent);
+  }
+
+  .fp-frame {
+    transform: perspective(1600px) rotateY(-7deg) rotateX(2deg);
+    transform-origin: center;
+    transition: transform 0.9s var(--ease-out);
+  }
+
+  .is-reverse .fp-frame {
+    transform: perspective(1600px) rotateY(7deg) rotateX(2deg);
+  }
+
+  .fp:hover .fp-frame {
+    transform: perspective(1600px) rotateY(0) rotateX(0);
+  }
+
+  .fp-overlay {
+    position: absolute;
+    bottom: 0;
+    left: -28px;
+    z-index: 2;
+    width: min(340px, 68%);
+  }
+
+  .is-reverse .fp-overlay {
+    right: -28px;
+    left: auto;
+  }
+
+  @media (max-width: 1120px) {
+    .fp-overlay {
+      left: -12px;
+    }
+
+    .is-reverse .fp-overlay {
+      right: -12px;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .fp {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .is-reverse .fp-copy {
+      order: 0;
+    }
+
+    .fp-frame,
+    .is-reverse .fp-frame,
+    .fp:hover .fp-frame {
+      transform: none;
+    }
+
+    .fp-visual.has-overlay {
+      padding-bottom: 0;
+    }
+
+    .fp-overlay,
+    .is-reverse .fp-overlay {
+      position: relative;
+      right: auto;
+      left: auto;
+      width: auto;
+      margin: -36px 14px 0;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .fp-metrics {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fp-metrics > div {
+      flex-direction: row-reverse;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 12px 0;
+    }
+
+    .fp-metrics > div + div {
+      padding-left: 0;
+      border-top: 1px solid var(--line);
+      border-left: 0;
+    }
+
+    .fp-metrics dt {
+      text-align: left;
+    }
+  }
+</style>

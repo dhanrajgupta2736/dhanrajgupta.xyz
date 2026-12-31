@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CredChain — Verify Credential</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+<script src="credchain-config.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f3ee;--bg2:#ede9e0;--bg3:#e4dfd3;
+  --ink:#1a1612;--ink2:#5a5248;--ink3:#9a9088;
+  --accent:#c8410a;--accent2:#e85d20;--accent-bg:#fdf0eb;
+  --green:#1a7a4a;--green-bg:#ebf7f0;--green-border:#a8dfc0;
+  --red:#c0392b;--red-bg:#fef0f0;--red-border:#f5c0c0;
+  --blue:#1a5fa0;--blue-bg:#ebf3fb;
+  --border:#d4cfc6;--border2:#c4bfb6;
+  --shadow:0 1px 3px rgba(26,22,18,0.08),0 4px 16px rgba(26,22,18,0.06);
+  --syne:'Syne',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--syne);min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.6}
+.wrap{position:relative;z-index:1;max-width:740px;margin:0 auto;padding:48px 24px 80px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:52px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:38px;height:38px;background:var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;font-weight:500;color:var(--bg)}
+.logo-name{font-size:17px;font-weight:700;letter-spacing:-0.01em}
+.logo-name span{color:var(--accent)}
+.nav-link{font-size:13px;font-weight:500;color:var(--ink2);text-decoration:none;padding:8px 16px;border:1px solid var(--border);border-radius:8px;background:white}
+.hero{margin-bottom:32px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:0.1em;color:var(--green);background:var(--green-bg);border:1px solid var(--green-border);border-radius:4px;padding:4px 12px;margin-bottom:16px;text-transform:uppercase}
+.eyebrow-dot{width:6px;height:6px;background:var(--green);border-radius:50%}
+h1{font-size:clamp(26px,4vw,38px);font-weight:800;line-height:1.1;letter-spacing:-0.03em;margin-bottom:10px}
+h1 span{color:var(--accent)}
+.hero-sub{font-size:14px;color:var(--ink2);line-height:1.7}
+
+/* search */
+.search-card{background:white;border:1px solid var(--border);border-radius:14px;padding:24px;box-shadow:var(--shadow);margin-bottom:24px}
+.search-tabs{display:flex;gap:8px;margin-bottom:20px}
+.tab{padding:8px 16px;border-radius:8px;font-size:12px;font-weight:600;font-family:var(--mono);cursor:pointer;border:1px solid var(--border);background:var(--bg);color:var(--ink3);transition:all .15s}
+.tab.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search-row{display:flex;gap:10px}
+.search-input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:13px 16px;font-family:var(--syne);font-size:14px;font-weight:500;color:var(--ink);outline:none;transition:border-color .15s}
+.search-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,65,10,0.1)}
+.search-btn{background:var(--ink);color:var(--bg);border:none;border-radius:9px;padding:13px 22px;font-family:var(--syne);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s}
+.search-btn:hover{background:#3a3228}
+.search-btn:disabled{background:var(--border2);color:var(--ink3);cursor:not-allowed}
+
+/* status */
+.status{border-radius:10px;padding:14px 16px;display:flex;align-items:flex-start;gap:12px;font-size:13px;line-height:1.6;margin-top:12px}
+.status.loading{background:var(--accent-bg);color:var(--accent);border:1px solid #f0c0a8}
+.status.error{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.status-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+.status .ttl{font-weight:700;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:3px}
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* result card */
+.result-wrap{display:none}
+.cred-card{background:white;border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:16px}
+.cred-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.cred-name{font-size:20px;font-weight:800;letter-spacing:-0.02em;margin-bottom:4px}
+.cred-exam{font-size:12px;color:var(--ink3);font-family:var(--mono)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;font-family:var(--mono);flex-shrink:0}
+.badge.valid{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.badge.revoked{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+.meta-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.meta-item{padding:16px 24px;border-bottom:1px solid var(--border)}
+.meta-item:not(:last-child){border-right:1px solid var(--border)}
+.meta-item.full{grid-column:1/-1;border-right:none}
+.meta-item.two{grid-column:span 2}
+.meta-label{font-size:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.1em;color:var(--ink3);margin-bottom:5px}
+.meta-value{font-size:14px;font-weight:600;color:var(--ink)}
+.meta-value.mono{font-family:var(--mono)}
+.meta-value.gpa{font-size:22px;font-weight:800;color:var(--green);font-family:var(--mono)}
+.meta-value.grade{font-size:15px;font-weight:700;color:var(--accent);font-family:var(--mono)}
+
+/* subjects */
+.subjects-wrap{border-top:1px solid var(--border)}
+.subjects-head{padding:12px 24px;background:var(--bg2);border-bottom:1px solid var(--border);font-size:11px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3)}
+.subj-table{width:100%;border-collapse:collapse;font-size:12px}
+.subj-table th{background:var(--bg);padding:9px 14px;text-align:left;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);border-bottom:1px solid var(--border)}
+.subj-table td{padding:10px 14px;border-bottom:0.5px solid var(--border);color:var(--ink2)}
+.subj-table tr:last-child td{border-bottom:none}
+.subj-table tr:hover td{background:var(--bg)}
+.grade-pill{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px}
+.gA{background:#ebf7f0;color:#1a7a4a}.gB{background:var(--blue-bg);color:var(--blue)}
+.gO{background:#f0ebf7;color:#6a1a9a}.gC{background:#fff7eb;color:#c07010}
+.gpass{background:var(--bg2);color:var(--ink3)}
+
+/* chain info */
+.chain-info{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.chain-left{display:flex;align-items:center;gap:10px}
+.chain-icon{font-size:18px}
+.chain-label{font-size:11px;color:var(--ink3);font-family:var(--mono)}
+.chain-val{font-size:12px;font-weight:600;font-family:var(--mono);color:var(--ink)}
+.snowtrace-link{font-size:11px;font-family:var(--mono);color:var(--blue);text-decoration:none;padding:5px 12px;border:1px solid #b8d4f0;border-radius:6px;background:var(--blue-bg)}
+
+@media(max-width:520px){.meta-grid{grid-template-columns:1fr}.meta-item{border-right:none !important}.search-row{flex-direction:column}.meta-item.two{grid-column:span 1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="logo-mark">CC</div>
+      <div class="logo-name">Cred<span>Chain</span></div>
+    </div>
+    <a class="nav-link" href="credchain-issue.html">Issue credentials →</a>
+  </header>
+
+  <div class="hero">
+    <div class="eyebrow"><div class="eyebrow-dot"></div>Public Verifier</div>
+    <h1>Verify <span>Academic</span><br>Credentials On-Chain</h1>
+    <p class="hero-sub">No wallet needed. Reads directly from Avalanche Fuji — tamper-proof, permanent, instant.</p>
+  </div>
+
+  <div class="search-card">
+    <div class="search-tabs">
+      <div class="tab active" id="tab-prn" onclick="switchTab('prn')">Search by PRN</div>
+      <div class="tab" id="tab-id"  onclick="switchTab('id')">Search by ID</div>
+    </div>
+    <div class="search-row">
+      <input class="search-input" id="search-input" placeholder="Enter student PRN (e.g. 240105121011)" spellcheck="false" autocomplete="off" onkeydown="if(event.key==='Enter')doVerify()"/>
+      <button class="search-btn" id="search-btn" onclick="doVerify()">Verify →</button>
+    </div>
+    <div id="search-status"></div>
+  </div>
+
+  <div class="result-wrap" id="result-wrap">
+    <div class="cred-card">
+      <div class="cred-header">
+        <div>
+          <div class="cred-name" id="r-name"></div>
+          <div class="cred-exam" id="r-exam"></div>
+        </div>
+        <div class="badge" id="r-badge"><div class="badge-dot"></div><span id="r-badge-text"></span></div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="meta-label">PRN</div>
+          <div class="meta-value mono" id="r-prn"></div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Semester</div>
+          <div class="meta-value" id="r-sem"></div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Issued On</div>
+          <div class="meta-value" id="r-date"></div>
+        </div>
+        <div class="meta-item full">
+          <div class="meta-label">Degree &amp; Branch</div>
+          <div class="meta-value" id="r-course"></div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">SGPA</div>
+          <div class="meta-value gpa" id="r-gpa"></div>
+        </div>
+        <div class="meta-item two">
+          <div class="meta-label">Grade (On-Chain)</div>
+          <div class="meta-value grade" id="r-grade"></div>
+        </div>
+        <div class="meta-item full" style="background:var(--blue-bg);border-top:1px solid #b8d4f0">
+          <div class="meta-label" style="color:var(--blue)">Issued By (Wallet Address)</div>
+          <div class="meta-value mono" id="r-issuer" style="color:var(--blue);font-size:12px"></div>
+        </div>
+      </div>
+
+      <div class="subjects-wrap" id="subjects-wrap" style="display:none">
+        <div class="subjects-head">Subject Breakdown (stored on-chain)</div>
+        <div style="overflow-x:auto">
+          <table class="subj-table">
+            <thead><tr>
+              <th>Code</th><th>Course Name</th><th>Type</th>
+              <th>Credits</th><th>Grade</th><th>Result</th>
+            </tr></thead>
+            <tbody id="subj-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="chain-info">
+      <div class="chain-left">
+        <div class="chain-icon">⛓</div>
+        <div>
+          <div class="chain-label">Stored on Avalanche Fuji C-Chain</div>
+          <div class="chain-val" id="r-contract"></div>
+        </div>
+      </div>
+      <a class="snowtrace-link" id="r-snowtrace" href="#" target="_blank">View on Snowtrace ↗</a>
+    </div>
+  </div>
+</div>
+
+<script>
+let activeTab = 'prn';
+let provider, contract;
+
+function init() {
+  provider = new ethers.providers.JsonRpcProvider(CREDCHAIN_CONFIG.rpcUrl);
+  contract = new ethers.Contract(CREDCHAIN_CONFIG.contractAddress, CREDCHAIN_CONFIG.abi, provider);
+  document.getElementById('r-contract').textContent =
+    CREDCHAIN_CONFIG.contractAddress.slice(0,10) + '...' + CREDCHAIN_CONFIG.contractAddress.slice(-8);
+
+  // Support ?prn=xxx in URL
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('prn')) {
+    document.getElementById('search-input').value = params.get('prn');
+    switchTab('prn');
+    doVerify();
+  } else if (params.get('id')) {
+    document.getElementById('search-input').value = params.get('id');
+    switchTab('id');
+    doVerify();
+  }
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.getElementById('tab-prn').classList.toggle('active', tab === 'prn');
+  document.getElementById('tab-id').classList.toggle('active', tab === 'id');
+  document.getElementById('search-input').placeholder =
+    tab === 'prn' ? 'Enter student PRN (e.g. 240105121011)' : 'Enter credential ID (e.g. 0)';
+  document.getElementById('search-input').value = '';
+  document.getElementById('result-wrap').style.display = 'none';
+  document.getElementById('search-status').innerHTML = '';
+}
+
+async function doVerify() {
+  const val = document.getElementById('search-input').value.trim();
+  if (!val) { showStatus('error','Missing Input','Please enter a PRN or credential ID.'); return; }
+
+  const btn = document.getElementById('search-btn');
+  btn.disabled = true;
+  showStatus('loading','Querying Avalanche…','Reading directly from the blockchain.');
+
+  try {
+    if (activeTab === 'prn') {
+      await verifyByPRN(val);
+    } else {
+      await verifyById(val);
+    }
+  } catch(e) {
+    showStatus('error','Blockchain Error', e.message || 'Could not connect. Try again.');
+  }
+  btn.disabled = false;
+}
+
+async function verifyByPRN(prn) {
+  const r = await contract.verifyByPRN(prn);
+  // returns: id, studentName, courseName, sgpa, gradeLabel, semester, examTitle, issuedAt, isValid, exists
+  if (!r.exists) {
+    showStatus('error','Not Found', `No credential found for PRN <strong>${esc(prn)}</strong> on this contract.`);
+    return;
+  }
+  document.getElementById('search-status').innerHTML = '';
+  renderResult({
+    prn,
+    id:          r.id.toString(),
+    studentName: r.studentName,
+    courseName:  r.courseName,
+    sgpa:        r.sgpa,
+    gradeLabel:  r.gradeLabel,
+    semester:    r.semester,
+    examTitle:   r.examTitle,
+    issuedAt:    r.issuedAt.toNumber(),
+    isValid:     r.isValid,
+    issuedBy:    r.issuedBy,
+  });
+  await loadSubjects(prn);
+}
+
+async function verifyById(id) {
+  const r = await contract.verifyById(parseInt(id));
+  // returns: prn, studentName, courseName, sgpa, gradeLabel, issuedAt, isValid
+  if (!r.prn) {
+    showStatus('error','Not Found', `No credential found for ID <strong>${esc(id)}</strong>.`);
+    return;
+  }
+  document.getElementById('search-status').innerHTML = '';
+  renderResult({
+    prn:         r.prn,
+    id,
+    studentName: r.studentName,
+    courseName:  r.courseName,
+    sgpa:        r.sgpa,
+    gradeLabel:  r.gradeLabel,
+    semester:    '',
+    examTitle:   '',
+    issuedAt:    r.issuedAt.toNumber(),
+    isValid:     r.isValid,
+    issuedBy:    r.issuedBy,
+  });
+  await loadSubjects(r.prn);
+}
+
+async function loadSubjects(prn) {
+  try {
+    const count = await contract.getSubjectCount(prn);
+    const n = count.toNumber();
+    if (n === 0) return;
+
+    const rows = [];
+    for (let i = 0; i < n; i++) {
+      const s = await contract.getSubject(prn, i);
+      rows.push(`<tr>
+        <td>${esc(s.courseCode)}</td>
+        <td>${esc(s.courseName)}</td>
+        <td>${esc(s.courseType)}</td>
+        <td>${esc(s.credits)}</td>
+        <td>${gradeTag(s.grade)}</td>
+        <td>${esc(s.result)}</td>
+      </tr>`);
+    }
+    document.getElementById('subj-tbody').innerHTML = rows.join('');
+    document.getElementById('subjects-wrap').style.display = 'block';
+  } catch(e) {
+    // Old contract without subjects — just hide the table
+    console.warn('getSubject not available:', e.message);
+  }
+}
+
+function renderResult(d) {
+  document.getElementById('r-name').textContent   = d.studentName;
+  document.getElementById('r-exam').textContent   = d.examTitle ? `${d.examTitle} · Credential #${d.id}` : `Credential #${d.id}`;
+  document.getElementById('r-prn').textContent    = d.prn;
+  document.getElementById('r-sem').textContent    = d.semester ? `Sem ${d.semester}` : '—';
+  document.getElementById('r-course').textContent = d.courseName;
+  document.getElementById('r-gpa').textContent    = d.sgpa || '—';
+  document.getElementById('r-grade').textContent  = d.gradeLabel || '—';
+  document.getElementById('r-date').textContent   = d.issuedAt
+    ? new Date(d.issuedAt * 1000).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'})
+    : '—';
+
+  const valid = d.isValid;
+  const badge = document.getElementById('r-badge');
+  badge.className = 'badge ' + (valid ? 'valid' : 'revoked');
+  document.getElementById('r-badge-text').textContent = valid ? 'VALID' : 'REVOKED';
+
+  // Show issuer address
+  const issuer = d.issuedBy || '';
+  const issuerEl = document.getElementById('r-issuer');
+  if (issuer && issuer !== '0x0000000000000000000000000000000000000000') {
+    issuerEl.innerHTML = `<span title="${issuer}">${issuer}</span>
+      <a href="${CREDCHAIN_CONFIG.explorerUrl}/address/${issuer}" target="_blank"
+         style="margin-left:8px;font-size:10px;color:var(--blue);text-decoration:none;padding:2px 8px;border:1px solid #b8d4f0;border-radius:4px;background:white">View ↗</a>`;
+  } else {
+    issuerEl.textContent = '—';
+  }
+
+  document.getElementById('r-snowtrace').href =
+    `${CREDCHAIN_CONFIG.explorerUrl}/address/${CREDCHAIN_CONFIG.contractAddress}`;
+
+  document.getElementById('subjects-wrap').style.display = 'none';
+  document.getElementById('result-wrap').style.display = 'block';
+  document.getElementById('result-wrap').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function gradeTag(g) {
+  if (!g) return '—';
+  const u = g.toUpperCase();
+  let cls = 'gpass';
+  if (u === 'O')              cls = 'gO';
+  else if (u.startsWith('A')) cls = 'gA';
+  else if (u.startsWith('B')) cls = 'gB';
+  else if (u.startsWith('C')) cls = 'gC';
+  return `<span class="grade-pill ${cls}">${esc(g)}</span>`;
+}
+
+function showStatus(type, title, msg) {
+  const icons = { loading:'<span class="spinner"></span>', error:'✕' };
+  document.getElementById('search-status').innerHTML =
+    `<div class="status ${type}"><div class="status-icon">${icons[type]||'ℹ'}</div><div><div class="ttl">${title}</div><div>${msg}</div></div></div>`;
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+init();
+</script>
+
+</body>
+</html>

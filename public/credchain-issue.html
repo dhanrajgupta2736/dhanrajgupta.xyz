@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CredChain — Issue Credential</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+<script src="credchain-config.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f3ee;--bg2:#ede9e0;--bg3:#e4dfd3;
+  --ink:#1a1612;--ink2:#5a5248;--ink3:#9a9088;
+  --accent:#c8410a;--accent2:#e85d20;--accent-bg:#fdf0eb;
+  --green:#1a7a4a;--green-bg:#ebf7f0;--green-border:#a8dfc0;
+  --blue:#1a5fa0;--blue-bg:#ebf3fb;
+  --border:#d4cfc6;--border2:#c4bfb6;
+  --shadow:0 1px 3px rgba(26,22,18,0.08),0 4px 16px rgba(26,22,18,0.06);
+  --syne:'Syne',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--syne);min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.6}
+.wrap{position:relative;z-index:1;max-width:700px;margin:0 auto;padding:48px 24px 80px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:52px;animation:fadeDown .4s ease both}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:38px;height:38px;background:var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;font-weight:500;color:var(--bg)}
+.logo-name{font-size:17px;font-weight:700;letter-spacing:-0.01em}
+.logo-name span{color:var(--accent)}
+.nav-link{font-size:13px;font-weight:500;color:var(--ink2);text-decoration:none;padding:8px 16px;border:1px solid var(--border);border-radius:8px;transition:all .15s;background:white}
+.nav-link:hover{border-color:var(--border2);color:var(--ink)}
+.hero{margin-bottom:36px;animation:fadeUp .4s .08s ease both}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:0.1em;color:var(--accent);background:var(--accent-bg);border:1px solid #f0c0a8;border-radius:4px;padding:4px 12px;margin-bottom:16px;text-transform:uppercase}
+.eyebrow-dot{width:6px;height:6px;background:var(--accent);border-radius:50%}
+h1{font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1.1;letter-spacing:-0.03em;margin-bottom:10px}
+h1 span{color:var(--accent)}
+.hero-sub{font-size:14px;color:var(--ink2);line-height:1.7}
+
+/* wallet */
+.wallet-bar{background:white;border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:var(--shadow);animation:fadeUp .4s .12s ease both}
+.w-info{display:flex;align-items:center;gap:10px}
+.w-dot{width:8px;height:8px;border-radius:50%;background:var(--border2);transition:background .3s}
+.w-dot.on{background:var(--green);animation:pulse2 2s ease-in-out infinite}
+.w-label{font-size:11px;color:var(--ink3);font-family:var(--mono);margin-bottom:2px}
+.w-addr{font-size:13px;font-weight:500;font-family:var(--mono);color:var(--ink)}
+.conn-btn{background:var(--ink);color:var(--bg);border:none;border-radius:8px;padding:10px 18px;font-family:var(--syne);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.conn-btn:hover{background:#3a3228}
+.conn-btn.on{background:var(--green)}
+.conn-btn:disabled{opacity:0.5;cursor:not-allowed}
+
+/* steps indicator */
+.steps-bar{display:flex;align-items:center;gap:0;margin-bottom:28px;animation:fadeUp .4s .16s ease both}
+.step-item{display:flex;align-items:center;gap:8px;flex:1}
+.step-item:last-child{flex:none}
+.step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;font-family:var(--mono);transition:all .3s;flex-shrink:0}
+.step-num.pending{background:var(--bg2);color:var(--ink3);border:1px solid var(--border)}
+.step-num.active{background:var(--accent);color:white}
+.step-num.done{background:var(--green);color:white}
+.step-label{font-size:12px;font-weight:500;color:var(--ink3);transition:color .3s}
+.step-label.active{color:var(--ink)}
+.step-line{height:1px;flex:1;background:var(--border);margin:0 8px;transition:background .3s}
+.step-line.done{background:var(--green)}
+
+/* cards */
+.card{background:white;border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:16px}
+.card-head{background:var(--bg2);border-bottom:1px solid var(--border);padding:16px 22px;display:flex;align-items:center;gap:10px}
+.card-head-icon{font-size:16px}
+.card-title{font-size:14px;font-weight:700}
+.card-sub{font-size:11px;color:var(--ink3);margin-top:1px}
+.card-body{padding:24px 22px}
+
+/* fetch form */
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-size:11px;font-weight:600;color:var(--ink2);letter-spacing:0.06em;text-transform:uppercase;font-family:var(--mono)}
+.field input{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-family:var(--syne);font-size:14px;font-weight:500;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+.field input::placeholder{color:var(--ink3);font-weight:400}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,65,10,0.1)}
+.fetch-btn{width:100%;margin-top:18px;background:var(--ink);color:var(--bg);border:none;border-radius:9px;padding:14px;font-family:var(--syne);font-size:14px;font-weight:700;cursor:pointer;transition:all .15s}
+.fetch-btn:hover{background:#3a3228}
+.fetch-btn:disabled{background:var(--border2);color:var(--ink3);cursor:not-allowed}
+
+/* result preview */
+.result-preview{background:var(--bg);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.rp-head{background:var(--accent-bg);border-bottom:1px solid #f0c0a8;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.rp-title{font-size:13px;font-weight:700;color:var(--accent)}
+.rp-exam{font-size:11px;color:var(--accent);font-family:var(--mono);opacity:0.8}
+.rp-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.rp-field{padding:12px 16px;border-bottom:1px solid var(--border)}
+.rp-field:nth-child(odd){border-right:1px solid var(--border)}
+.rp-field.full{grid-column:1/-1}
+.rp-label{font-size:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.1em;color:var(--ink3);margin-bottom:4px}
+.rp-value{font-size:14px;font-weight:600;color:var(--ink)}
+.rp-value.big{font-size:18px}
+.rp-value.grade{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--green)}
+
+/* subjects table */
+.subj-table{width:100%;border-collapse:collapse;font-size:12px}
+.subj-table th{background:var(--bg2);padding:8px 10px;text-align:left;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);font-weight:500;border-bottom:1px solid var(--border)}
+.subj-table td{padding:9px 10px;border-bottom:0.5px solid var(--border);color:var(--ink2)}
+.subj-table tr:last-child td{border-bottom:none}
+.subj-table tr:hover td{background:var(--bg)}
+.grade-pill{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px}
+.gA{background:#ebf7f0;color:#1a7a4a}
+.gB{background:var(--blue-bg);color:var(--blue)}
+.gO{background:#f0ebf7;color:#6a1a9a}
+.gC{background:#fff7eb;color:#c07010}
+.gpass{background:var(--bg2);color:var(--ink3)}
+
+/* issue button */
+.issue-btn{width:100%;background:var(--accent);color:white;border:none;border-radius:10px;padding:16px;font-family:var(--syne);font-size:16px;font-weight:800;cursor:pointer;transition:all .15s;letter-spacing:-0.01em;margin-top:4px}
+.issue-btn:hover{background:var(--accent2);transform:translateY(-1px)}
+.issue-btn:active{transform:scale(0.99)}
+.issue-btn:disabled{background:var(--border2);color:var(--ink3);cursor:not-allowed;transform:none}
+
+/* status */
+.status{border-radius:10px;padding:14px 16px;margin-top:14px;display:flex;align-items:flex-start;gap:12px;font-size:13px;line-height:1.6}
+.status.loading{background:var(--accent-bg);color:var(--accent);border:1px solid #f0c0a8}
+.status.success{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.status.error{background:#fef0f0;color:#c0392b;border:1px solid #f5c0c0}
+.status-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.status .ttl{font-weight:700;margin-bottom:3px;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:0.06em}
+.tx-link{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;color:var(--green);text-decoration:none;margin-top:6px;padding:4px 10px;background:white;border:1px solid var(--green-border);border-radius:5px}
+
+/* session log */
+.log-wrap{margin-top:24px;animation:fadeUp .4s .24s ease both}
+.log-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.log-ttl{font-size:12px;font-weight:700;color:var(--ink2);font-family:var(--mono)}
+.log-cnt{font-size:11px;font-family:var(--mono);background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:3px 10px;color:var(--ink3)}
+.log-empty{background:white;border:1px solid var(--border);border-radius:10px;padding:28px;text-align:center;color:var(--ink3);font-size:13px}
+.log-item{background:white;border:1px solid var(--border);border-radius:9px;padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;animation:slideIn .3s ease both}
+.log-prn{font-family:var(--mono);font-size:11px;font-weight:500;background:var(--accent-bg);color:var(--accent);border:1px solid #f0c0a8;border-radius:4px;padding:3px 8px;white-space:nowrap}
+.log-name{font-size:13px;font-weight:600;flex:1}
+.log-gpa{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--green)}
+
+footer{text-align:center;margin-top:56px;padding-top:24px;border-top:1px solid var(--border);font-family:var(--mono);font-size:11px;color:var(--ink3)}
+footer a{color:var(--ink2);text-decoration:none}
+footer a:hover{color:var(--accent)}
+
+@keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse2{0%,100%{opacity:1}50%{opacity:0.5}}
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+
+@media(max-width:520px){.row2{grid-template-columns:1fr}.rp-grid{grid-template-columns:1fr}.rp-field{border-right:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="logo-mark">CC</div>
+      <div class="logo-name">Cred<span>Chain</span></div>
+    </div>
+    <a class="nav-link" href="credchain-verify.html">Verify a credential →</a>
+  </header>
+
+  <div class="hero">
+    <div class="eyebrow"><div class="eyebrow-dot"></div>Self-Issue Portal</div>
+    <h1>Issue <span>Credentials</span><br>from University Results</h1>
+    <p class="hero-sub">Connect your wallet → enter your PRN and DOB → we fetch your result directly from Sandip University → publish it to the Avalanche blockchain permanently.</p>
+  </div>
+
+  <!-- Wallet -->
+  <div class="wallet-bar">
+    <div class="w-info">
+      <div class="w-dot" id="w-dot"></div>
+      <div>
+        <div class="w-label">Your Wallet</div>
+        <div class="w-addr" id="w-addr">Not connected</div>
+      </div>
+    </div>
+    <button class="conn-btn" id="conn-btn" onclick="connectWallet()">Connect Wallet</button>
+  </div>
+
+  <!-- Steps -->
+  <div class="steps-bar">
+    <div class="step-item">
+      <div class="step-num active" id="sn1">1</div>
+      <div class="step-label active" id="sl1">Fetch Result</div>
+    </div>
+    <div class="step-line" id="sl-1"></div>
+    <div class="step-item">
+      <div class="step-num pending" id="sn2">2</div>
+      <div class="step-label" id="sl2">Review & Confirm</div>
+    </div>
+    <div class="step-line" id="sl-2"></div>
+    <div class="step-item">
+      <div class="step-num pending" id="sn3">3</div>
+      <div class="step-label" id="sl3">Published On-Chain</div>
+    </div>
+  </div>
+
+  <!-- Step 1: Fetch -->
+  <div class="card" id="step1-card">
+    <div class="card-head">
+      <div class="card-head-icon">🎓</div>
+      <div>
+        <div class="card-title">Fetch Student Result</div>
+        <div class="card-sub">Pulls directly from Sandip University result portal</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="row2">
+        <div class="field">
+          <label>PRN Number</label>
+          <input id="f-prn" type="text" placeholder="e.g. 240105121011" maxlength="12" spellcheck="false" autocomplete="off"/>
+        </div>
+        <div class="field">
+          <label>Date of Birth (DD-MM-YYYY)</label>
+          <input id="f-dob" type="text" placeholder="e.g. 16-12-2006" maxlength="10" spellcheck="false"/>
+        </div>
+      </div>
+      <button class="fetch-btn" id="fetch-btn" onclick="fetchResult()" disabled>
+        Fetch Result from University →
+      </button>
+      <div id="fetch-status"></div>
+    </div>
+  </div>
+
+  <!-- Step 2: Review (hidden until fetched) -->
+  <div class="card" id="step2-card" style="display:none">
+    <div class="card-head">
+      <div class="card-head-icon">📋</div>
+      <div>
+        <div class="card-title">Review & Issue to Blockchain</div>
+        <div class="card-sub">Verify the details are correct, then publish</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <!-- Result preview -->
+      <div class="result-preview" id="result-preview"></div>
+
+      <!-- Subjects table -->
+      <div style="margin-bottom:16px">
+        <div style="font-size:11px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);margin-bottom:8px">Subject Breakdown</div>
+        <div style="overflow-x:auto;border-radius:8px;border:1px solid var(--border)">
+          <table class="subj-table" id="subj-table"></table>
+        </div>
+      </div>
+
+      <!-- What goes on chain -->
+      <div style="background:var(--blue-bg);border:1px solid #b8d4f0;border-radius:8px;padding:12px 14px;margin-bottom:16px">
+        <div style="font-size:11px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.08em;color:var(--blue);margin-bottom:6px">What gets stored on-chain</div>
+        <div style="font-size:12px;color:var(--blue);line-height:1.8">
+          PRN · Student Name · Degree &amp; Branch · Semester Grade (GPA-based) · Timestamp
+        </div>
+      </div>
+
+      <button class="issue-btn" id="issue-btn" onclick="issueToChain()" disabled>
+        🔗 Publish to Avalanche Blockchain
+      </button>
+      <div id="issue-status"></div>
+
+      <div style="margin-top:14px;text-align:center">
+        <button onclick="resetAll()" style="background:transparent;border:none;font-size:13px;color:var(--ink3);cursor:pointer;text-decoration:underline">← Fetch another result</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Session log -->
+  <div class="log-wrap">
+    <div class="log-hd">
+      <div class="log-ttl">Issued this session</div>
+      <div class="log-cnt" id="log-cnt">0</div>
+    </div>
+    <div id="log-list"><div class="log-empty">No credentials issued yet this session</div></div>
+  </div>
+
+  <footer>
+    <a href="credchain-verify.html">Verification Portal</a> &nbsp;·&nbsp;
+    Sandip University &nbsp;·&nbsp;
+    <a href="https://testnet.snowtrace.io" target="_blank">Snowtrace ↗</a>
+  </footer>
+</div>
+
+<script>
+// ── CONFIG — update this after deploying your backend ────────
+// Replace with your Railway backend URL after deployment
+const BACKEND_URL = 'https://credchain-backend-production.up.railway.app';
+
+let provider, signer, contract, walletAddress;
+let fetchedResult = null;
+let sessionLog    = [];
+
+// ── Wallet ───────────────────────────────────────────────────
+async function connectWallet() {
+  const btn = document.getElementById('conn-btn');
+
+  // Guard: Core Wallet not installed
+  if (!window.ethereum) {
+    alert('Core Wallet not found. Please install it from core.app and refresh.');
+    return;
+  }
+
+  btn.textContent = 'Connecting...';
+  btn.disabled = true;
+
+  try {
+    // Step 1: Request accounts — this triggers the Core Wallet popup
+    const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+    if (!accounts || accounts.length === 0) throw new Error('No accounts returned.');
+
+    // Step 2: Switch/add Fuji chain — wrapped with a timeout so it never hangs forever
+    const fujiChainId = '0x' + CREDCHAIN_CONFIG.chainId.toString(16); // '0xa869'
+    const currentChainId = await window.ethereum.request({ method: 'eth_chainId' });
+
+    if (currentChainId !== fujiChainId) {
+      btn.textContent = 'Switching network...';
+      try {
+        // Race: give Core Wallet 8 seconds to switch, then continue anyway
+        await Promise.race([
+          window.ethereum.request({
+            method: 'wallet_switchEthereumChain',
+            params: [{ chainId: fujiChainId }]
+          }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 8000))
+        ]);
+      } catch (sw) {
+        if (sw.message === 'timeout') {
+          // Core Wallet didn't respond — continue, ethers will still work if user is on Fuji
+          console.warn('Chain switch timed out — continuing with current network');
+        } else if (sw.code === 4902 || sw.code === -32603) {
+          // Chain not added yet — add it
+          await window.ethereum.request({
+            method: 'wallet_addEthereumChain',
+            params: [{
+              chainId:          fujiChainId,
+              chainName:        'Avalanche Fuji Testnet',
+              rpcUrls:          [CREDCHAIN_CONFIG.rpcUrl],
+              nativeCurrency:   { name: 'AVAX', symbol: 'AVAX', decimals: 18 },
+              blockExplorerUrls:[CREDCHAIN_CONFIG.explorerUrl]
+            }]
+          });
+        } else if (sw.code === 4001) {
+          throw new Error('You rejected the network switch. Please switch to Avalanche Fuji manually in Core Wallet.');
+        }
+        // Other errors (e.g. already on chain): safe to ignore
+      }
+    }
+
+    // Step 3: Build ethers provider — 'any' prevents network mismatch freeze
+    provider      = new ethers.providers.Web3Provider(window.ethereum, 'any');
+    signer        = provider.getSigner();
+    walletAddress = await signer.getAddress();
+    contract      = new ethers.Contract(
+      CREDCHAIN_CONFIG.contractAddress,
+      CREDCHAIN_CONFIG.abi,
+      signer
+    );
+
+    // Step 4: Check admin role
+    let isAdmin = false;
+    try {
+      const adminAddr = await contract.admin();
+      isAdmin = adminAddr.toLowerCase() === walletAddress.toLowerCase();
+    } catch (adminErr) {
+      console.warn('Could not check admin role:', adminErr.message);
+    }
+
+    const short = walletAddress.slice(0,6) + '...' + walletAddress.slice(-4);
+    document.getElementById('w-addr').textContent = short + ' ✓ Connected';
+    document.getElementById('w-dot').classList.add('on');
+    btn.textContent = 'Connected';
+    btn.classList.add('on');
+    btn.disabled = true;
+
+    // Unlock fetch button — any connected wallet can fetch
+    document.getElementById('fetch-btn').disabled = false;
+
+    if (fetchedResult) {
+      document.getElementById('issue-btn').disabled = false;
+    }
+
+  } catch(e) {
+    console.error('connectWallet error:', e);
+    btn.textContent = 'Connect Wallet';
+    btn.disabled = false;
+
+    // Show meaningful error to user
+    const msg = e.message || 'Unknown error';
+    if (msg.includes('rejected') || e.code === 4001) {
+      alert('Connection cancelled. Please approve the request in Core Wallet.');
+    } else if (msg.includes('already pending')) {
+      alert('A connection request is already open in Core Wallet. Please check the extension.');
+    } else {
+      alert('Wallet connection failed: ' + msg + '\n\nTry: unlock Core Wallet → refresh page → connect again.');
+    }
+  }
+}
+
+// ── Step 1: Fetch result ─────────────────────────────────────
+async function fetchResult() {
+  const prn = document.getElementById('f-prn').value.trim();
+  const dob = document.getElementById('f-dob').value.trim();
+
+  if (!prn) { showFetchStatus('error','Missing PRN','Please enter the student\'s 12-digit PRN.'); return; }
+  if (!dob) { showFetchStatus('error','Missing DOB','Please enter date of birth in DD-MM-YYYY format.'); return; }
+  if (!/^\d{2}-\d{2}-\d{4}$/.test(dob)) { showFetchStatus('error','Wrong format','Date must be DD-MM-YYYY, e.g. 16-12-2006'); return; }
+
+  const btn = document.getElementById('fetch-btn');
+  btn.disabled = true;
+  showFetchStatus('loading','Fetching from Sandip University…','Contacting university result server. This takes 3–5 seconds.');
+
+  try {
+    const res  = await fetch(BACKEND_URL + '/fetch-result', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ prn, dob })
+    });
+    const data = await res.json();
+
+    if (!data.success) {
+      showFetchStatus('error', 'Not Found', data.error || 'No result found. Check PRN and DOB.');
+      btn.disabled = false;
+      return;
+    }
+
+    fetchedResult = data;
+    document.getElementById('fetch-status').innerHTML = '';
+    showResultPreview(data);
+    setStep(2);
+
+  } catch(err) {
+    showFetchStatus('error', 'Connection Error', 'Could not reach the CredChain backend. Make sure it is deployed and the URL is set in credchain-config.js');
+  }
+  btn.disabled = false;
+}
+
+// ── Render result preview ────────────────────────────────────
+function showResultPreview(d) {
+  document.getElementById('step2-card').style.display = 'block';
+  document.getElementById('step2-card').scrollIntoView({ behavior:'smooth', block:'start' });
+
+  document.getElementById('result-preview').innerHTML = `
+    <div class="rp-head">
+      <div class="rp-title">${esc(d.studentName)}</div>
+      <div class="rp-exam">${esc(d.examTitle)}</div>
+    </div>
+    <div class="rp-grid">
+      <div class="rp-field"><div class="rp-label">PRN</div><div class="rp-value" style="font-family:var(--mono)">${esc(d.prn)}</div></div>
+      <div class="rp-field"><div class="rp-label">Semester</div><div class="rp-value">Sem ${esc(d.semester)}</div></div>
+      <div class="rp-field full"><div class="rp-label">Degree &amp; Branch</div><div class="rp-value">${esc(d.degreeBranch)}</div></div>
+      <div class="rp-field"><div class="rp-label">GPA</div><div class="rp-value big" style="color:var(--green);font-family:var(--mono)">${esc(d.sgpa)}</div></div>
+      <div class="rp-field"><div class="rp-label">Grade (stored on-chain)</div><div class="rp-value grade">${esc(d.gradeLabel)}</div></div>
+    </div>`;
+
+  // Subjects table
+  const rows = (d.subjects || []).map(s => `
+    <tr>
+      <td>${esc(s.code)}</td>
+      <td>${esc(s.name)}</td>
+      <td>${esc(s.type)}</td>
+      <td>${esc(s.credits)}</td>
+      <td>${gradeTag(s.grade)}</td>
+      <td>${esc(s.result)}</td>
+    </tr>`).join('');
+
+  document.getElementById('subj-table').innerHTML = `
+    <thead><tr>
+      <th>Code</th><th>Course Name</th><th>Type</th>
+      <th>Credits</th><th>Grade</th><th>Result</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>`;
+
+  // Enable issue button only if wallet is connected as admin
+  if (walletAddress && contract) {
+    document.getElementById('issue-btn').disabled = false;
+  }
+  // Remind user to connect wallet if not connected
+  if (!walletAddress) {
+    showIssueStatus('error','Wallet Required','Please connect your Core Wallet above to publish this credential.');
+  }
+}
+
+function gradeTag(g) {
+  if (!g) return '-';
+  const u = g.toUpperCase();
+  let cls = 'gpass';
+  if (u === 'O')                  cls = 'gO';
+  else if (u.startsWith('A'))     cls = 'gA';
+  else if (u.startsWith('B'))     cls = 'gB';
+  else if (u.startsWith('C'))     cls = 'gC';
+  return `<span class="grade-pill ${cls}">${esc(g)}</span>`;
+}
+
+// ── Step 2: Issue to blockchain ──────────────────────────────
+async function issueToChain() {
+  if (!fetchedResult) return;
+  if (!contract) {
+    showIssueStatus('error','Connect Wallet','Please connect your wallet first.');
+    return;
+  }
+
+  const { prn, studentName, degreeBranch, sgpa, gradeLabel, semester, examTitle, subjects } = fetchedResult;
+  const btn = document.getElementById('issue-btn');
+  btn.disabled = true;
+
+  showIssueStatus('loading','Sending to blockchain','Confirm the transaction in your wallet…');
+
+  // Build subject arrays for on-chain storage
+  const subj = subjects || [];
+  const codes    = subj.map(s => s.code    || '');
+  const names    = subj.map(s => s.name    || '');
+  const types    = subj.map(s => s.type    || '');
+  const credits  = subj.map(s => s.credits || '');
+  const grades   = subj.map(s => s.grade   || '');
+  const results  = subj.map(s => s.result  || '');
+
+  try {
+    // Contract uses two structs: CredentialInput + SubjectsInput
+    const tx = await contract.issueCredential(
+      // CredentialInput struct
+      [ prn, studentName, degreeBranch,
+        sgpa || '', gradeLabel || '',
+        String(semester || ''), examTitle || '' ],
+      // SubjectsInput struct
+      [ codes, names, types, credits, grades, results ]
+    );
+    showIssueStatus('loading','Transaction submitted','Waiting for Avalanche to confirm (2–3 seconds)…');
+    const receipt = await tx.wait();
+
+    showIssueStatus('success', '🎉 Published on Avalanche!',
+      `<strong>${esc(studentName)}</strong> (PRN: ${esc(prn)}) is now permanently on-chain.`,
+      receipt.transactionHash
+    );
+
+    setStep(3);
+    sessionLog.unshift(fetchedResult);
+    renderLog();
+
+  } catch(err) {
+    if (err.code === 4001) {
+      showIssueStatus('error','Cancelled','You rejected the transaction.');
+    } else if (err.message?.includes('PRN already issued')) {
+      showIssueStatus('error','Already issued',`PRN ${prn} has already been issued on-chain.`);
+    } else {
+      showIssueStatus('error','Failed', err.reason || err.message || 'Unknown error');
+    }
+    btn.disabled = false;
+  }
+}
+
+// ── UI helpers ───────────────────────────────────────────────
+function setStep(n) {
+  [1,2,3].forEach(i => {
+    const num   = document.getElementById('sn'+i);
+    const label = document.getElementById('sl'+i);
+    if (i < n)      { num.classList.replace('pending','done');   num.textContent='✓'; label.classList.add('active'); }
+    else if (i===n) { num.classList.replace('pending','active'); label.classList.add('active'); }
+    if (i < n) document.getElementById('sl-'+(i))?.classList.add('done');
+  });
+}
+
+function showFetchStatus(type, title, msg) {
+  const icons = { loading:'<span class="spinner"></span>', success:'✓', error:'✕' };
+  document.getElementById('fetch-status').innerHTML =
+    `<div class="status ${type}"><div class="status-icon">${icons[type]}</div><div><div class="ttl">${title}</div><div>${msg}</div></div></div>`;
+}
+
+function showIssueStatus(type, title, msg, txHash) {
+  const icons = { loading:'<span class="spinner"></span>', success:'✓', error:'✕' };
+  const tx = txHash ? `<br><a class="tx-link" href="${CREDCHAIN_CONFIG.explorerUrl}/tx/${txHash}" target="_blank">View transaction ↗</a>` : '';
+  document.getElementById('issue-status').innerHTML =
+    `<div class="status ${type}"><div class="status-icon">${icons[type]}</div><div><div class="ttl">${title}</div><div>${msg}${tx}</div></div></div>`;
+}
+
+function resetAll() {
+  fetchedResult = null;
+  document.getElementById('step2-card').style.display = 'none';
+  document.getElementById('fetch-status').innerHTML   = '';
+  document.getElementById('f-prn').value = '';
+  document.getElementById('f-dob').value = '';
+  [1,2,3].forEach(i => {
+    document.getElementById('sn'+i).className = 'step-num ' + (i===1?'active':'pending');
+    document.getElementById('sn'+i).textContent = i;
+    document.getElementById('sl'+i).classList.toggle('active', i===1);
+    if (i<3) document.getElementById('sl-'+i)?.classList.remove('done');
+  });
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function renderLog() {
+  document.getElementById('log-cnt').textContent = sessionLog.length;
+  if (!sessionLog.length) {
+    document.getElementById('log-list').innerHTML = '<div class="log-empty">No credentials issued yet this session</div>';
+    return;
+  }
+  document.getElementById('log-list').innerHTML = sessionLog.map(r => `
+    <div class="log-item">
+      <span class="log-prn">${esc(r.prn)}</span>
+      <div><div class="log-name">${esc(r.studentName)}</div><div style="font-size:11px;color:var(--ink3)">${esc(r.degreeBranch)}</div></div>
+      <div class="log-gpa">GPA ${esc(r.sgpa)}</div>
+    </div>`).join('');
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+
+</body>
+</html>

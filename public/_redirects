@@ -1,0 +1,8 @@
+# The old résumé linked to /credchain, which never existed.
+/credchain        /credchain-issue                301
+
+# Short link for sharing the CV.
+/resume           /Dhanraj_Gupta_Resume.pdf       302
+
+# SecureVault's js/api.js redirects to root-level /pages/*; send those to the app.
+/pages/*          /securevault/pages/:splat       302

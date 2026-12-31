@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureVault — Vault</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <!-- CryptoJS — AES encryption library (runs in browser only) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+
+  <style>
+    /* ── Layout ─────────────────────────────────────────────── */
+    .vault-layout {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    /* ── Vault Header ───────────────────────────────────────── */
+    .vault-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 16px;
+      animation: fadeUp 0.4s ease both;
+    }
+    .vault-header-left h1 {
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
+    }
+    .vault-header-left h1 span { color: var(--teal); }
+    .vault-header-left p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ── Stats Bar ──────────────────────────────────────────── */
+    .stats-bar {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      animation: fadeUp 0.4s 0.05s ease both;
+    }
+    .stat-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+    .stat-chip strong { color: var(--teal); font-size: 1.1rem; font-family: var(--font-display); }
+
+    /* ── Search & Filter Bar ────────────────────────────────── */
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      animation: fadeUp 0.4s 0.1s ease both;
+    }
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+    .search-wrapper .form-input { padding-left: 38px; }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+    .filter-btn {
+      padding: 10px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .filter-btn:hover, .filter-btn.active {
+      border-color: var(--teal-border);
+      color: var(--teal);
+      background: var(--teal-glow);
+    }
+
+    /* ── Secrets Grid ───────────────────────────────────────── */
+    .secrets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+      animation: fadeUp 0.4s 0.15s ease both;
+    }
+
+    /* ── Secret Card ────────────────────────────────────────── */
+    .secret-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .secret-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--teal), transparent);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .secret-card:hover {
+      border-color: var(--teal-border);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 20px rgba(0,212,170,0.05);
+    }
+    .secret-card:hover::before { opacity: 1; }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+    .card-type-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .card-content {
+      margin-bottom: 16px;
+    }
+    .content-hidden {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+    .content-dots { letter-spacing: 3px; font-size: 1rem; }
+
+    .content-revealed {
+      background: var(--bg-input);
+      border: 1px solid var(--teal-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: var(--teal);
+      word-break: break-all;
+      max-height: 120px;
+      overflow-y: auto;
+      display: none;
+      position: relative;
+    }
+    .content-revealed.show { display: block; }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-date {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .card-actions { display: flex; gap: 6px; }
+
+    /* ── Empty State ────────────────────────────────────────── */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 64px 24px;
+      color: var(--text-muted);
+    }
+    .empty-icon { font-size: 3rem; margin-bottom: 16px; display: block; opacity: 0.4; }
+    .empty-state h3 { font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 8px; }
+    .empty-state p  { font-size: 0.85rem; }
+
+    /* ── Master Password Modal ──────────────────────────────── */
+    #master-modal .modal {
+      max-width: 440px;
+      border-color: var(--teal-border);
+      box-shadow: var(--shadow-card), 0 0 60px rgba(0,212,170,0.08);
+    }
+    .master-icon {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, rgba(0,212,170,0.15), rgba(0,255,136,0.05));
+      border: 1px solid var(--teal-border);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      margin: 0 auto 20px;
+    }
+    .master-warning {
+      background: rgba(255,165,2,0.08);
+      border: 1px solid rgba(255,165,2,0.2);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.78rem;
+      color: #ffa502;
+      margin-top: 16px;
+      line-height: 1.5;
+    }
+
+    /* ── Add Secret Modal ───────────────────────────────────── */
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .type-option {
+      padding: 10px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+    .type-option:hover { border-color: var(--teal-border); color: var(--teal); }
+    .type-option.selected {
+      background: var(--teal-glow);
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+    .type-option .type-emoji { display: block; font-size: 1.2rem; margin-bottom: 4px; }
+
+    /* ── Delete confirm ─────────────────────────────────────── */
+    #delete-modal .modal { max-width: 380px; text-align: center; }
+    #delete-modal .modal-header { justify-content: center; }
+    #delete-modal .danger-icon { font-size: 2.5rem; display: block; margin-bottom: 12px; }
+
+    /* ── Loading skeleton ───────────────────────────────────── */
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-elevated) 50%, var(--bg-card) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: var(--radius-md);
+      height: 160px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div id="toast-container"></div>
+
+  <!-- ── Navbar ──────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <a href="#" class="navbar-brand">
+      <div class="brand-icon">🔐</div>
+      Secure<span>Vault</span>
+    </a>
+    <div class="navbar-nav">
+      <a href="vault.html"  class="nav-link active">Vault</a>
+      <a href="audit.html"  class="nav-link">Audit Log</a>
+    </div>
+    <div class="navbar-user">
+      <div class="navbar-avatar" id="user-avatar">?</div>
+      <span id="user-name" class="text-secondary">...</span>
+      <button class="btn btn-ghost btn-sm" onclick="handleLogout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- ── Main Vault Layout ────────────────────────────────────── -->
+  <main class="vault-layout">
+
+    <!-- Header -->
+    <div class="vault-header">
+      <div class="vault-header-left">
+        <h1>My <span>Vault</span></h1>
+        <p id="vault-subtitle">// loading your encrypted secrets...</p>
+      </div>
+      <button class="btn btn-primary" id="add-secret-btn" onclick="openAddModal()" disabled>
+        + Add Secret
+      </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-bar" id="stats-bar">
+      <div class="stat-chip">
+        <strong id="stat-total">–</strong> total secrets
+      </div>
+      <div class="stat-chip">
+        <strong id="stat-passwords">–</strong> passwords
+      </div>
+      <div class="stat-chip">
+        <strong id="stat-seeds">–</strong> seed phrases
+      </div>
+      <div class="stat-chip" id="chain-status" onclick="connectMetaMask()"
+        style="cursor:pointer; transition: all 0.2s; border-color: rgba(255,165,2,0.4); background: rgba(255,165,2,0.06);"
+        title="Required — click to connect MetaMask">
+        <span>⛓</span> <span id="chain-text" style="color:#ffa502;">⚠ Connect MetaMask (Required)</span>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input class="form-input" type="text" id="search-input"
+          placeholder="Search secrets by title..." oninput="filterSecrets()" />
+      </div>
+      <button class="filter-btn active" data-filter="all"     onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn"        data-filter="password" onclick="setFilter('password',this)">Passwords</button>
+      <button class="filter-btn"        data-filter="seed_phrase" onclick="setFilter('seed_phrase',this)">Seeds</button>
+      <button class="filter-btn"        data-filter="note"     onclick="setFilter('note',this)">Notes</button>
+      <button class="filter-btn"        data-filter="api_key"  onclick="setFilter('api_key',this)">API Keys</button>
+    </div>
+
+    <!-- Secrets Grid -->
+    <div class="secrets-grid" id="secrets-grid">
+      <!-- Skeletons shown while loading -->
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+    </div>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       MASTER PASSWORD MODAL
+       Shows on first vault load — never stored anywhere
+  ════════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="master-modal">
+    <div class="modal">
+      <div class="text-center">
+        <div class="master-icon">🗝️</div>
+        <h2 class="modal-title" style="text-align:center; margin-bottom:8px;">Enter Master Password</h2>
+        <p class="text-secondary text-sm" style="margin-bottom:20px;">
+          This decrypts your secrets locally in your browser.<br/>
+          It is <strong style="color:var(--teal)">never sent to the server</strong>.
+        </p>
+      </div>
+
+      <div class="alert alert-error" id="master-error" style="margin-bottom:16px;">
+        <span>⚠</span>
+        <span id="master-error-msg">Incorrect master password.</span>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label class="form-label">Master Password</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🗝</span>
+          <input class="form-input" type="password" id="master-input"
+            placeholder="Your master password" autocomplete="off" />
+          <button type="button" class="input-toggle" onclick="toggleMasterVis()">👁</button>
+        </div>
+      </div>
+
+      <!-- Only shown for NEW users (no secrets yet) -->
+      <div id="master-confirm-group" class="form-group" style="margin-bottom:16px; display:none;">
+        <label class="form-label">Confirm Master Password</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🗝</span>
+          <input class="form-input" type="password" id="master-confirm"
+            placeholder="Repeat master password" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="master-warning" id="master-warning-new" style="display:none;">
+        ⚠️ <strong>New vault detected.</strong> Choose a master password carefully —
+        if you forget it, your secrets <strong>cannot be recovered</strong>. There is no reset.
+      </div>
+
+      <div class="master-warning" id="master-warning-existing" style="display:none;">
+        🔒 Enter the master password you set when you first used SecureVault.
+        Wrong password = unreadable secrets.
+      </div>
+
+      <button class="btn btn-primary btn-full btn-lg" style="margin-top:20px;"
+        id="master-btn" onclick="submitMasterPassword()">
+        <span id="master-btn-text">Unlock Vault</span>
+        <div class="spinner" id="master-spinner"></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       ADD / EDIT SECRET MODAL
+  ════════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="secret-modal">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="secret-modal-title">Add New Secret</h3>
+        <button class="modal-close" onclick="closeSecretModal()">✕</button>
+      </div>
+
+      <div class="alert alert-error" id="secret-error" style="margin-bottom:16px;">
+        <span>⚠</span>
+        <span id="secret-error-msg">Something went wrong.</span>
+      </div>
+
+      <!-- Secret Type Selector -->
+      <div class="form-group" style="margin-bottom:18px;">
+        <label class="form-label">Secret Type</label>
+        <div class="type-grid">
+          <div class="type-option selected" data-type="password" onclick="selectType(this)">
+            <span class="type-emoji">🔑</span>Password
+          </div>
+          <div class="type-option" data-type="seed_phrase" onclick="selectType(this)">
+            <span class="type-emoji">🌱</span>Seed Phrase
+          </div>
+          <div class="type-option" data-type="note" onclick="selectType(this)">
+            <span class="type-emoji">📝</span>Note
+          </div>
+          <div class="type-option" data-type="api_key" onclick="selectType(this)">
+            <span class="type-emoji">⚙️</span>API Key
+          </div>
+        </div>
+      </div>
+
+      <!-- Title -->
+      <div class="form-group" style="margin-bottom:16px;">
+        <label class="form-label" for="secret-title">Title</label>
+        <input class="form-input" type="text" id="secret-title"
+          placeholder="e.g. Gmail Password, MetaMask Seed..." maxlength="255" />
+        <span class="form-error show" id="title-error" style="display:none!important;">Title is required.</span>
+      </div>
+
+      <!-- Content -->
+      <div class="form-group" style="margin-bottom:20px;">
+        <label class="form-label" for="secret-content">
+          Secret Content
+          <span class="text-teal" style="font-size:0.7rem; margin-left:6px;">// encrypted before saving</span>
+        </label>
+        <textarea class="form-textarea" id="secret-content"
+          placeholder="Paste your password, seed phrase, or note here..."
+          rows="4"></textarea>
+        <span class="form-error" id="content-error" style="display:none;">Content is required.</span>
+      </div>
+
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="closeSecretModal()">Cancel</button>
+        <button class="btn btn-primary" style="flex:2;" id="save-secret-btn" onclick="saveSecret()">
+          <span id="save-btn-text">🔐 Encrypt & Save</span>
+          <div class="spinner" id="save-spinner"></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       DELETE CONFIRM MODAL
+  ════════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="delete-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Delete Secret</h3>
+        <button class="modal-close" onclick="closeDeleteModal()">✕</button>
+      </div>
+      <span class="danger-icon">🗑️</span>
+      <p class="text-secondary text-sm" style="margin-bottom:8px;">
+        Are you sure you want to delete
+        <strong id="delete-secret-name" style="color:var(--text-primary)"></strong>?
+      </p>
+      <p class="text-muted text-xs" style="margin-bottom:24px;">
+        This action cannot be undone. The secret will be permanently removed.
+      </p>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="closeDeleteModal()">Cancel</button>
+        <button class="btn btn-danger" style="flex:1;" id="confirm-delete-btn" onclick="confirmDelete()">
+          <span id="delete-btn-text">Delete</span>
+          <div class="spinner" id="delete-spinner"></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+   <script src="../js/api.js"></script>
+  <script src="../js/crypto.js"></script>
+  <script src="../js/blockchain.js"></script>
+  <script>
+    // ============================================================
+    //  STATE
+    // ============================================================
+    let allSecrets    = [];   // all secrets from server
+    let filteredSecrets = []; // after search/filter
+    let currentFilter = "all";
+    let editingId     = null; // null = adding, number = editing
+    let deleteTarget  = null; // { id, title }
+    let isNewVault    = false; // true if user has no secrets yet
+    let verifyToken   = null; // encrypted "sv_verify_ok" stored in localStorage
+
+    const typeIcons = {
+      password:    "🔑",
+      seed_phrase: "🌱",
+      note:        "📝",
+      api_key:     "⚙️",
+      other:       "📦",
+    };
+    const typeLabels = {
+      password:    "Password",
+      seed_phrase: "Seed Phrase",
+      note:        "Note",
+      api_key:     "API Key",
+      other:       "Other",
+    };
+
+    // ============================================================
+    //  INIT — runs when page loads
+    // ============================================================
+    async function init() {
+      // 1. Must be logged in
+      Auth.requireAuth();
+
+      // 2. Show username in navbar
+      const user = Auth.getUser();
+      if (user) {
+        document.getElementById("user-name").textContent = user.username;
+        document.getElementById("user-avatar").textContent =
+          user.username.charAt(0).toUpperCase();
+      }
+
+      // 3. Load secrets from server to check if vault is new
+      const result = await SecretsAPI.getAll();
+      if (!result.success) {
+        showToast("Failed to load secrets.", "error");
+        return;
+      }
+
+      allSecrets = result.secrets || [];
+      isNewVault = allSecrets.length === 0;
+
+      // 4. Show master password modal
+      showMasterModal();
+    }
+
+    // ============================================================
+    //  MASTER PASSWORD MODAL
+    // ============================================================
+    function showMasterModal() {
+      const modal = document.getElementById("master-modal");
+      const confirmGroup = document.getElementById("master-confirm-group");
+      const warnNew      = document.getElementById("master-warning-new");
+      const warnExisting = document.getElementById("master-warning-existing");
+      const btnText      = document.getElementById("master-btn-text");
+
+      if (isNewVault) {
+        // New user — ask them to SET a master password
+        confirmGroup.style.display = "flex";
+        warnNew.style.display      = "block";
+        warnExisting.style.display = "none";
+        btnText.textContent        = "Set Master Password & Unlock";
+      } else {
+        // Existing user — ask them to ENTER their master password
+        confirmGroup.style.display = "none";
+        warnNew.style.display      = "none";
+        warnExisting.style.display = "block";
+        btnText.textContent        = "Unlock Vault";
+      }
+
+      modal.classList.add("show");
+
+      // Focus the input after animation
+      setTimeout(() => document.getElementById("master-input").focus(), 200);
+
+      // Allow Enter key to submit
+      document.getElementById("master-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") submitMasterPassword();
+      });
+    }
+
+    function toggleMasterVis() {
+      const input = document.getElementById("master-input");
+      input.type = input.type === "password" ? "text" : "password";
+    }
+
+    async function submitMasterPassword() {
+      const masterInput   = document.getElementById("master-input");
+      const confirmInput  = document.getElementById("master-confirm");
+      const errorBox      = document.getElementById("master-error");
+      const errorMsg      = document.getElementById("master-error-msg");
+      const btn           = document.getElementById("master-btn");
+      const btnText       = document.getElementById("master-btn-text");
+      const spinner       = document.getElementById("master-spinner");
+
+      const password = masterInput.value;
+      if (!password || password.length < 1) {
+        errorMsg.textContent = "Please enter your master password.";
+        errorBox.classList.add("show");
+        return;
+      }
+
+      errorBox.classList.remove("show");
+      btn.disabled = true;
+      spinner.classList.add("show");
+
+      if (isNewVault) {
+        // ── NEW VAULT: validate & set master password ──
+        const confirm = confirmInput.value;
+        if (password !== confirm) {
+          errorMsg.textContent = "Passwords don't match.";
+          errorBox.classList.add("show");
+          btn.disabled = false;
+          spinner.classList.remove("show");
+          return;
+        }
+        if (password.length < 6) {
+          errorMsg.textContent = "Master password must be at least 6 characters.";
+          errorBox.classList.add("show");
+          btn.disabled = false;
+          spinner.classList.remove("show");
+          return;
+        }
+
+        // Create and store verification token in localStorage
+        // (encrypted "sv_verify_ok" — not the password itself!)
+        const token = Crypto.createVerificationToken(password);
+        localStorage.setItem("sv_verify_token", token);
+
+        Crypto.setMasterPassword(password);
+        closeMasterModal();
+        await loadVault();
+
+      } else {
+        // ── EXISTING VAULT: verify master password ──
+        // Try to decrypt the stored verification token
+        const token = localStorage.getItem("sv_verify_token");
+
+        if (token) {
+          // We have a token — verify against it
+          const isValid = Crypto.verifyMasterPassword(password, token);
+          if (!isValid) {
+            errorMsg.textContent = "Wrong master password. Try again.";
+            errorBox.classList.add("show");
+            btn.disabled = false;
+            spinner.classList.remove("show");
+            masterInput.value = "";
+            masterInput.focus();
+            return;
+          }
+        } else {
+          // No token stored (first login on this device with existing secrets)
+          // We'll do a test decrypt — if the first secret decrypts without error, it's correct
+          if (allSecrets.length > 0) {
+            try {
+              Crypto.decrypt(allSecrets[0].encrypted_content, password);
+              // Success — store the token for future logins
+              const newToken = Crypto.createVerificationToken(password);
+              localStorage.setItem("sv_verify_token", newToken);
+            } catch (err) {
+              errorMsg.textContent = "Wrong master password — could not decrypt secrets.";
+              errorBox.classList.add("show");
+              btn.disabled = false;
+              spinner.classList.remove("show");
+              masterInput.value = "";
+              masterInput.focus();
+              return;
+            }
+          }
+        }
+
+        Crypto.setMasterPassword(password);
+        closeMasterModal();
+        await loadVault();
+      }
+    }
+
+    function closeMasterModal() {
+      document.getElementById("master-modal").classList.remove("show");
+      document.getElementById("master-input").value = "";
+    }
+
+    // ============================================================
+    //  LOAD & RENDER VAULT
+    // ============================================================
+    async function loadVault() {
+      // Enable the Add Secret button
+      document.getElementById("add-secret-btn").disabled = false;
+
+      // If we already have secrets from init, use them
+      // Otherwise fetch fresh
+      if (allSecrets.length === 0 && !isNewVault) {
+        const result = await SecretsAPI.getAll();
+        if (result.success) allSecrets = result.secrets || [];
+      }
+
+      updateStats();
+      filterSecrets();
+
+      // Update subtitle
+      document.getElementById("vault-subtitle").textContent =
+        `// ${allSecrets.length} encrypted secret${allSecrets.length !== 1 ? "s" : ""} in your vault`;
+    }
+
+    function updateStats() {
+      document.getElementById("stat-total").textContent     = allSecrets.length;
+      document.getElementById("stat-passwords").textContent = allSecrets.filter(s => s.type === "password").length;
+      document.getElementById("stat-seeds").textContent     = allSecrets.filter(s => s.type === "seed_phrase").length;
+    }
+
+    function renderSecrets(secrets) {
+      const grid = document.getElementById("secrets-grid");
+
+      if (secrets.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <span class="empty-icon">🔒</span>
+            <h3>${currentFilter === "all" ? "Your vault is empty" : "No secrets of this type"}</h3>
+            <p>${currentFilter === "all"
+              ? 'Click "+ Add Secret" to store your first encrypted secret.'
+              : 'Try a different filter or add a new secret.'}</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = secrets.map((s, i) => `
+        <div class="secret-card animate-fade-up" style="animation-delay:${i * 0.05}s">
+          <div class="card-header">
+            <div>
+              <div class="card-title">${escapeHtml(s.title)}</div>
+              <div style="margin-top:6px;">
+                <span class="badge badge-${s.type}">${typeLabels[s.type] || "Other"}</span>
+              </div>
+            </div>
+            <span class="card-type-icon">${typeIcons[s.type] || "📦"}</span>
+          </div>
+
+          <div class="card-content">
+            <div class="content-hidden" id="hidden-${s.id}">
+              <span class="content-dots">••••••••••••</span>
+              <span class="text-muted text-xs">encrypted</span>
+            </div>
+            <div class="content-revealed" id="revealed-${s.id}"></div>
+          </div>
+
+          <div class="card-footer">
+            <span class="card-date">${formatDate(s.updated_at || s.created_at)}</span>
+            <div class="card-actions">
+              <button class="btn btn-ghost btn-sm" onclick="toggleReveal(${s.id}, '${escapeJs(s.encrypted_content)}')">
+                👁 Reveal
+              </button>
+              <button class="btn btn-ghost btn-sm" onclick="openEditModal(${s.id})">
+                ✏️
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="openDeleteModal(${s.id}, '${escapeJs(s.title)}')">
+                🗑
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // ============================================================
+    //  REVEAL / HIDE SECRET CONTENT
+    // ============================================================
+    function toggleReveal(id, encryptedContent) {
+      const hiddenEl   = document.getElementById(`hidden-${id}`);
+      const revealedEl = document.getElementById(`revealed-${id}`);
+      const isShowing  = revealedEl.classList.contains("show");
+
+      if (isShowing) {
+        // Hide it
+        revealedEl.classList.remove("show");
+        hiddenEl.style.display = "flex";
+        return;
+      }
+
+      // Decrypt and show
+      try {
+        const masterPassword = Crypto.getMasterPassword();
+        if (!masterPassword) {
+          showToast("Master password not set. Please refresh.", "error");
+          return;
+        }
+
+        const plaintext = Crypto.decrypt(encryptedContent, masterPassword);
+        revealedEl.textContent = plaintext;
+        revealedEl.classList.add("show");
+        hiddenEl.style.display = "none";
+
+        // Auto-hide after 30 seconds for security
+        setTimeout(() => {
+          revealedEl.classList.remove("show");
+          hiddenEl.style.display = "flex";
+        }, 30000);
+
+      } catch (err) {
+        showToast("Could not decrypt — wrong master password?", "error");
+      }
+    }
+
+    // ============================================================
+    //  SEARCH & FILTER
+    // ============================================================
+    function setFilter(type, btn) {
+      currentFilter = type;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      filterSecrets();
+    }
+
+    function filterSecrets() {
+      const query = document.getElementById("search-input").value.toLowerCase();
+
+      filteredSecrets = allSecrets.filter(s => {
+        const matchesType   = currentFilter === "all" || s.type === currentFilter;
+        const matchesSearch = !query || s.title.toLowerCase().includes(query);
+        return matchesType && matchesSearch;
+      });
+
+      renderSecrets(filteredSecrets);
+    }
+
+    // ============================================================
+    //  ADD / EDIT SECRET MODAL
+    // ============================================================
+    let selectedType = "password";
+
+    function openAddModal() {
+      editingId = null;
+      selectedType = "password";
+      document.getElementById("secret-modal-title").textContent = "Add New Secret";
+      document.getElementById("secret-title").value   = "";
+      document.getElementById("secret-content").value = "";
+      document.getElementById("save-btn-text").textContent = "🔐 Encrypt & Save";
+      document.getElementById("secret-error").classList.remove("show");
+
+      // Reset type selection
+      document.querySelectorAll(".type-option").forEach(el => el.classList.remove("selected"));
+      document.querySelector('[data-type="password"]').classList.add("selected");
+
+      document.getElementById("secret-modal").classList.add("show");
+      setTimeout(() => document.getElementById("secret-title").focus(), 200);
+    }
+
+    function openEditModal(id) {
+      const secret = allSecrets.find(s => s.id === id);
+      if (!secret) return;
+
+      editingId = id;
+      selectedType = secret.type;
+
+      document.getElementById("secret-modal-title").textContent = "Edit Secret";
+      document.getElementById("secret-title").value   = secret.title;
+      document.getElementById("save-btn-text").textContent = "🔐 Re-encrypt & Save";
+      document.getElementById("secret-error").classList.remove("show");
+
+      // Decrypt and pre-fill content
+      try {
+        const plaintext = Crypto.decrypt(secret.encrypted_content, Crypto.getMasterPassword());
+        document.getElementById("secret-content").value = plaintext;
+      } catch {
+        document.getElementById("secret-content").value = "";
+        showToast("Could not pre-fill — wrong master password?", "error");
+      }
+
+      // Set type selection
+      document.querySelectorAll(".type-option").forEach(el => {
+        el.classList.toggle("selected", el.dataset.type === selectedType);
+      });
+
+      document.getElementById("secret-modal").classList.add("show");
+    }
+
+    function closeSecretModal() {
+      document.getElementById("secret-modal").classList.remove("show");
+      document.getElementById("secret-content").value = "";
+      document.getElementById("secret-title").value   = "";
+    }
+
+    function selectType(el) {
+      document.querySelectorAll(".type-option").forEach(o => o.classList.remove("selected"));
+      el.classList.add("selected");
+      selectedType = el.dataset.type;
+    }
+
+    // ============================================================
+    //  SAVE SECRET (encrypt then POST/PUT to server)
+    // ============================================================
+    async function saveSecret() {
+      const title   = document.getElementById("secret-title").value.trim();
+      const content = document.getElementById("secret-content").value.trim();
+      const errBox  = document.getElementById("secret-error");
+      const errMsg  = document.getElementById("secret-error-msg");
+      const btn     = document.getElementById("save-secret-btn");
+      const btnText = document.getElementById("save-btn-text");
+      const spinner = document.getElementById("save-spinner");
+
+      // Validate
+      if (!title) {
+        errMsg.textContent = "Please enter a title for this secret.";
+        errBox.classList.add("show");
+        return;
+      }
+      if (!content) {
+        errMsg.textContent = "Please enter the secret content.";
+        errBox.classList.add("show");
+        return;
+      }
+
+      errBox.classList.remove("show");
+
+      // MANDATORY: block save if MetaMask not connected
+      if (!Blockchain.isConnected) {
+        errMsg.textContent = "⛓ MetaMask is required. Click 'Connect MetaMask' in the stats bar first.";
+        errBox.classList.add("show");
+        return;
+      }
+
+      btn.disabled = true;
+      btnText.textContent = "Encrypting...";
+      spinner.classList.add("show");
+
+      try {
+        const masterPassword = Crypto.getMasterPassword();
+
+        // 1. AES-encrypt the content in the browser
+        const encryptedContent = Crypto.encrypt(content, masterPassword);
+
+        // 2. SHA-256 hash of the encrypted content (for blockchain audit)
+        const contentHash = Crypto.sha256(encryptedContent);
+
+        // 3. Send encrypted blob to server
+        let result;
+        if (editingId) {
+          result = await SecretsAPI.update(editingId, {
+            title,
+            type: selectedType,
+            encrypted_content: encryptedContent,
+            content_hash: contentHash,
+          });
+        } else {
+          result = await SecretsAPI.create({
+            title,
+            type: selectedType,
+            encrypted_content: encryptedContent,
+            content_hash: contentHash,
+          });
+        }
+
+        if (!result.success) {
+          errMsg.textContent = result.message || "Failed to save secret.";
+          errBox.classList.add("show");
+          btn.disabled = false;
+          btnText.textContent = editingId ? "🔐 Re-encrypt & Save" : "🔐 Encrypt & Save";
+          spinner.classList.remove("show");
+          return;
+        }
+
+        // 4. Update local state
+        if (editingId) {
+          const idx = allSecrets.findIndex(s => s.id === editingId);
+          if (idx !== -1) allSecrets[idx] = result.secret;
+        } else {
+          allSecrets.unshift(result.secret);
+          isNewVault = false;
+        }
+
+        closeSecretModal();
+        updateStats();
+        filterSecrets();
+
+        showToast(
+          editingId ? `"${title}" updated & re-encrypted!` : `"${title}" encrypted & saved!`,
+          "success"
+        );
+
+        // Update subtitle
+        document.getElementById("vault-subtitle").textContent =
+          `// ${allSecrets.length} encrypted secret${allSecrets.length !== 1 ? "s" : ""} in your vault`;
+
+        // 5. Log to blockchain — MANDATORY
+        const logged = await blockchainLogSecret({
+          secretId:    result.secret.id,
+          secretTitle: title,
+          action:      editingId ? "updated" : "created",
+          contentHash,
+        });
+        if (!logged) {
+          // Blockchain log failed — warn user but don't delete the saved secret
+          showToast("⚠️ Secret saved but NOT logged on-chain. Connect MetaMask!", "error");
+        }
+
+      } catch (err) {
+        errMsg.textContent = "Encryption error: " + err.message;
+        errBox.classList.add("show");
+      }
+
+      btn.disabled = false;
+      btnText.textContent = editingId ? "🔐 Re-encrypt & Save" : "🔐 Encrypt & Save";
+      spinner.classList.remove("show");
+    }
+
+    // ============================================================
+    //  DELETE SECRET
+    // ============================================================
+    function openDeleteModal(id, title) {
+      deleteTarget = { id, title };
+      document.getElementById("delete-secret-name").textContent = `"${title}"`;
+      document.getElementById("delete-modal").classList.add("show");
+    }
+
+    function closeDeleteModal() {
+      document.getElementById("delete-modal").classList.remove("show");
+      deleteTarget = null;
+    }
+
+    async function confirmDelete() {
+      if (!deleteTarget) return;
+
+      const btn     = document.getElementById("confirm-delete-btn");
+      const btnText = document.getElementById("delete-btn-text");
+      const spinner = document.getElementById("delete-spinner");
+
+      btn.disabled = true;
+      btnText.textContent = "Deleting...";
+      spinner.classList.add("show");
+
+      const result = await SecretsAPI.delete(deleteTarget.id);
+
+      btn.disabled = false;
+      btnText.textContent = "Delete";
+      spinner.classList.remove("show");
+
+      if (result.success) {
+        allSecrets = allSecrets.filter(s => s.id !== deleteTarget.id);
+        closeDeleteModal();
+        updateStats();
+        filterSecrets();
+        showToast(`"${deleteTarget.title}" deleted.`, "success");
+
+        // Update subtitle
+        document.getElementById("vault-subtitle").textContent =
+          `// ${allSecrets.length} encrypted secret${allSecrets.length !== 1 ? "s" : ""} in your vault`;
+      } else {
+        showToast(result.message || "Failed to delete.", "error");
+        closeDeleteModal();
+      }
+    }
+
+    // ============================================================
+    //  LOGOUT
+    // ============================================================
+    function handleLogout() {
+      Crypto.clearMasterPassword();
+      Auth.logout();
+    }
+
+    // ============================================================
+    //  CLOSE MODALS ON BACKDROP CLICK
+    // ============================================================
+    document.getElementById("secret-modal").addEventListener("click", (e) => {
+      if (e.target === document.getElementById("secret-modal")) closeSecretModal();
+    });
+    document.getElementById("delete-modal").addEventListener("click", (e) => {
+      if (e.target === document.getElementById("delete-modal")) closeDeleteModal();
+    });
+
+    // ============================================================
+    //  HELPERS
+    // ============================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+    function escapeJs(str) {
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+    function formatDate(dateStr) {
+      if (!dateStr) return "";
+      const d = new Date(dateStr);
+      return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    }
+
+
+    // ============================================================
+    //  METAMASK & BLOCKCHAIN
+    // ============================================================
+
+    // Connect MetaMask wallet
+    async function connectMetaMask() {
+      const chip = document.getElementById("chain-status");
+      const text = document.getElementById("chain-text");
+
+      if (!Blockchain.isMetaMaskInstalled()) {
+        showToast("MetaMask not found. Install it at metamask.io", "error");
+        window.open("https://metamask.io/download/", "_blank");
+        return;
+      }
+
+      try {
+        text.textContent = "Connecting...";
+        const address = await Blockchain.connect();
+        updateChainStatus(address);
+        showToast("MetaMask connected: " + Blockchain.formatAddress(address), "success");
+
+        // Listen for account/chain changes
+        Blockchain.setupListeners(
+          (newAddress) => {
+            if (newAddress) updateChainStatus(newAddress);
+            else resetChainStatus();
+          },
+          () => {} // page reloads on chain change
+        );
+
+      } catch (err) {
+        text.textContent = "Connect MetaMask";
+        if (err.code === 4001) {
+          showToast("MetaMask connection rejected.", "error");
+        } else {
+          showToast(err.message || "MetaMask connection failed.", "error");
+        }
+      }
+    }
+
+    function updateChainStatus(address) {
+      const chip = document.getElementById("chain-status");
+      const text = document.getElementById("chain-text");
+      text.textContent = "⛓ " + Blockchain.formatAddress(address) + " · Sepolia";
+      text.style.color = "var(--teal)";
+      chip.style.borderColor = "var(--teal)";
+      chip.style.background  = "var(--teal-glow)";
+      chip.title = "Connected: " + address + " (click to reconnect)";
+    }
+
+    function resetChainStatus() {
+      const chip = document.getElementById("chain-status");
+      const text = document.getElementById("chain-text");
+      text.textContent = "⚠ Connect MetaMask (Required)";
+      text.style.color = "#ffa502";
+      chip.style.borderColor = "rgba(255,165,2,0.4)";
+      chip.style.background  = "rgba(255,165,2,0.06)";
+    }
+
+    // Mandatory blockchain logging — returns true on success, false on failure
+    async function blockchainLogSecret({ secretId, secretTitle, action, contentHash }) {
+      if (!Blockchain.isConnected) return false;
+
+      try {
+        showToast("⛓ Confirm the MetaMask transaction to log on Sepolia...", "success");
+
+        const txHash = await Blockchain.logHash(contentHash, secretTitle);
+
+        // Save audit log entry to our backend
+        await AuditAPI.log({
+          secret_id:      secretId,
+          secret_title:   secretTitle,
+          action,
+          content_hash:   contentHash,
+          tx_hash:        txHash,
+          wallet_address: Blockchain.walletAddress,
+        });
+
+        showToast("✅ Hash logged on Sepolia! tx: " + txHash.slice(0, 10) + "...", "success");
+        console.log("⛓ Audit log saved. TX:", txHash);
+        return true;
+
+      } catch (err) {
+        console.warn("Blockchain log failed:", err.message);
+        showToast("⚠️ Blockchain log failed: " + err.message, "error");
+        return false;
+      }
+    }
+
+    // Auto-reconnect if MetaMask was previously connected
+    async function tryAutoConnect() {
+      if (!Blockchain.isMetaMaskInstalled()) return;
+      const address = await Blockchain.getConnectedWallet();
+      if (address) {
+        updateChainStatus(address);
+        Blockchain.setupListeners(
+          (newAddress) => {
+            if (newAddress) updateChainStatus(newAddress);
+            else resetChainStatus();
+          },
+          () => {}
+        );
+      }
+    }
+
+    // ============================================================
+    //  START
+    // ============================================================
+    init();
+    tryAutoConnect(); // try to reconnect MetaMask silently
+  </script>
+
+</body>
+</html>

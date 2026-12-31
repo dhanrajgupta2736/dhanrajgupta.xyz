@@ -1,0 +1,177 @@
+---
+import Icon from '../Icon.astro';
+import Schedule from './Schedule.astro';
+// Deployed resources for pump-short-scanner, as listed in its README.
+---
+
+<figure class="infra">
+  <div class="bar" aria-hidden="true">
+    <span class="dots"><i></i><i></i><i></i></span>
+    <span class="title mono">aws · ap-south-1 (Mumbai)</span>
+    <span></span>
+  </div>
+  <div class="body mono">
+    <p class="root"><Icon name="Cloud" size={14} /> pump-short-scanner</p>
+    <ul class="tree">
+      <li>
+        <p><span class="chip chip-orange">EventBridge</span> rate(6 hours)</p>
+        <ul>
+          <li>
+            <p><span class="chip chip-amber">λ</span> rank-tracker <span class="dim">py3.12 · 128 MB · 300 s</span></p>
+            <ul>
+              <li><p class="dim">← CoinGecko /coins/markets · top 1,000</p></li>
+              <li><p class="dim">→ s3://…/rank_history/ · active_watchlist.json</p></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+      <li>
+        <p><span class="chip chip-orange">EventBridge</span> rate(4 hours)</p>
+        <ul>
+          <li>
+            <p><span class="chip chip-amber">λ</span> auto-logger <span class="dim">py3.12 · 128 MB · 60 s</span></p>
+            <ul>
+              <li><p class="dim">← Binance · Bybit · OKX: price, OI, funding</p></li>
+              <li><p class="dim">→ s3://…/snapshots/YYYY-MM-DD/</p></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+      <li>
+        <p><span class="chip chip-blue">IAM</span> lambda role, least privilege</p>
+        <ul>
+          <li><p class="dim">s3:GetObject · s3:PutObject · s3:ListBucket · logs</p></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <Schedule embedded />
+  <figcaption class="visually-hidden">
+    Two EventBridge schedules trigger Lambda functions that read CoinGecko and exchange APIs and write to a private S3
+    bucket, with an IAM role scoped to that bucket.
+  </figcaption>
+</figure>
+
+<style>
+  .infra {
+    overflow: hidden;
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgb(var(--orange-rgb) / 0.08), transparent 60%),
+      #0c0e12;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 50px 100px -50px rgb(0 0 0 / 0.95);
+  }
+
+  .bar {
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1fr) 60px;
+    align-items: center;
+    height: 38px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(#15181d, #101216);
+  }
+
+  .dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #2b3038;
+  }
+
+  .title {
+    justify-self: center;
+    color: var(--text-3);
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  .body {
+    padding: 20px 22px 22px;
+    font-size: 0.76rem;
+    line-height: 1.5;
+  }
+
+  .root {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .root :global(.icon) {
+    color: var(--orange);
+  }
+
+  .tree,
+  .tree ul {
+    display: grid;
+    gap: 7px;
+  }
+
+  .tree ul {
+    margin: 7px 0 2px 6px;
+    padding-left: 18px;
+    border-left: 1px dashed var(--line-3);
+  }
+
+  .tree li {
+    position: relative;
+  }
+
+  .tree ul > li::before {
+    content: '';
+    position: absolute;
+    top: 0.75em;
+    left: -18px;
+    width: 12px;
+    border-top: 1px dashed var(--line-3);
+  }
+
+  .tree p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    color: var(--text-2);
+  }
+
+  .dim {
+    color: var(--text-3);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
+
+  .chip-orange {
+    background: rgb(var(--orange-rgb) / 0.12);
+    color: var(--orange);
+  }
+
+  .chip-amber {
+    background: rgb(var(--amber-rgb) / 0.12);
+    color: var(--amber);
+  }
+
+  .chip-blue {
+    background: rgb(var(--blue-rgb) / 0.12);
+    color: var(--blue);
+  }
+</style>

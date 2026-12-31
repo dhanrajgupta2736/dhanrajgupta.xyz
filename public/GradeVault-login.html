@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login · GradeVault</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0f; --surface: #12121a;
+      --gold: #c9a84c; --gold-light: #f0d080; --gold-dim: #7a6330;
+      --white: #f5f0e8; --muted: #6b6570; --border: rgba(201,168,76,0.15);
+    }
+    html, body { height: 100%; background: var(--bg); color: var(--white); font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background: radial-gradient(ellipse 60% 50% at 20% 20%, rgba(201,168,76,0.06) 0%, transparent 70%),
+                  radial-gradient(ellipse 50% 60% at 80% 80%, rgba(100,60,180,0.05) 0%, transparent 70%);
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.4;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    }
+    .deco-line { position: fixed; top: 0; bottom: 0; width: 1px; background: linear-gradient(to bottom, transparent, rgba(201,168,76,0.08), transparent); }
+    .deco-line.left { left: 10%; } .deco-line.right { right: 10%; }
+    @media (max-width: 600px) { .deco-line { display: none; } }
+
+
+    /* Brand name */
+    .brand-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin-bottom: 14px;
+      animation: fadeDown 0.8s 0.05s ease both;
+    }
+    .brand-accent {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dim));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .back-link {
+      position: fixed; top: 24px; left: 28px; z-index: 10;
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--muted); text-decoration: none;
+      border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .back-link:hover { color: var(--gold); border-color: rgba(201,168,76,0.4); }
+
+    .wrapper {
+      position: relative; z-index: 1; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 60px 24px;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid var(--border); border-radius: 999px; padding: 6px 16px;
+      font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--gold); background: rgba(201,168,76,0.05); margin-bottom: 28px;
+      animation: fadeDown 0.8s ease both;
+    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.4; transform:scale(0.7); } }
+
+    h1 {
+      font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 900; text-align: center; letter-spacing: -0.02em; line-height: 1.1;
+      margin-bottom: 10px; animation: fadeDown 0.8s 0.1s ease both;
+    }
+    .accent {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dim));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .subtitle { font-size: 0.9rem; color: var(--muted); text-align: center; font-weight: 300; margin-bottom: 36px; animation: fadeDown 0.8s 0.15s ease both; }
+
+    .login-card {
+      width: 100%; max-width: 440px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 40px 36px;
+      position: relative; overflow: hidden;
+      animation: fadeUp 0.9s 0.25s ease both;
+    }
+    .login-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(201,168,76,0.07), transparent 70%);
+      pointer-events: none;
+    }
+
+    .role-tabs {
+      display: flex; gap: 6px; margin-bottom: 28px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 12px; padding: 5px;
+    }
+    .tab {
+      flex: 1; padding: 10px 8px; border-radius: 8px; border: none;
+      background: transparent; font-family: 'DM Sans', sans-serif;
+      font-size: 13px; font-weight: 500; color: var(--muted);
+      cursor: pointer; transition: all 0.25s; letter-spacing: 0.03em;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, rgba(201,168,76,0.2), rgba(201,168,76,0.08));
+      border: 1px solid rgba(201,168,76,0.35); color: var(--gold);
+    }
+
+    .field { margin-bottom: 18px; }
+    label {
+      display: block; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--muted); font-weight: 500; margin-bottom: 8px;
+    }
+    input {
+      width: 100%; padding: 12px 16px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; color: var(--white);
+      font-family: 'DM Sans', sans-serif; outline: none;
+      transition: border-color 0.25s, background 0.25s;
+    }
+    input::placeholder { color: var(--muted); }
+    input:focus { border-color: rgba(201,168,76,0.5); background: rgba(201,168,76,0.04); }
+
+    .error-box {
+      display: none; background: rgba(224,92,92,0.1);
+      border: 1px solid rgba(224,92,92,0.3); color: #f09090;
+      border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 18px;
+    }
+
+    .btn-login {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+      color: #0a0a0f; border: none; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+      letter-spacing: 0.06em; cursor: pointer; transition: opacity 0.25s, transform 0.25s; margin-top: 4px;
+    }
+    .btn-login:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
+    .btn-login:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .gold-divider { margin: 28px auto 0; width: 60px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+
+    .footer-note {
+      text-align: center; margin-top: 24px; font-size: 11px; color: var(--muted);
+      letter-spacing: 0.08em; text-transform: uppercase; animation: fadeUp 0.8s 0.5s ease both;
+    }
+
+    @keyframes fadeDown { from { opacity:0; transform:translateY(-18px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(18px);  } to { opacity:1; transform:translateY(0); } }
+  </style>
+</head>
+<body>
+  <div class="deco-line left"></div>
+  <div class="deco-line right"></div>
+  <a class="back-link" href="GradeVault-index.html">← Back</a>
+
+  <div class="wrapper">
+    <div class="badge"><span class="badge-dot"></span> Academic Portal · 2025–26</div>
+    <div class="brand-name">Grade<span class="brand-accent">Vault</span></div>
+    <h1>Sign in to<br/><span class="accent">Your Account</span></h1>
+    <p class="subtitle">Access your marks dashboard and academic records</p>
+
+    <div class="login-card">
+      <div class="role-tabs">
+        <button class="tab active" id="tab-student" onclick="setRole('student')">🎓 &nbsp;Student</button>
+        <button class="tab"        id="tab-faculty" onclick="setRole('admin')">📋 &nbsp;Faculty</button>
+      </div>
+
+      <div class="error-box" id="error-box"></div>
+
+      <div class="field">
+        <label for="prn">PRN Number</label>
+        <input type="text" id="prn" placeholder="Enter your 12-digit PRN" autocomplete="off"/>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter password"/>
+      </div>
+
+      <button class="btn-login" id="login-btn" onclick="doLogin()">Enter Portal →</button>
+      <div class="gold-divider"></div>
+    </div>
+
+    <div class="footer-note">GradeVault &nbsp;·&nbsp; B.Tech CSE &nbsp;·&nbsp; 2nd Year</div>
+  </div>
+
+  <script>
+    const API = 'https://marks-management-system-efvy.onrender.com';
+    let role = 'student';
+
+    function setRole(r) {
+      role = r;
+      document.getElementById('tab-student').classList.toggle('active', r === 'student');
+      document.getElementById('tab-faculty').classList.toggle('active', r === 'admin');
+      document.getElementById('prn').placeholder = r === 'admin' ? 'Faculty PRN (e.g. ADMIN001)' : 'Enter your 12-digit PRN';
+    }
+
+    async function doLogin() {
+      const prn = document.getElementById('prn').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const btn = document.getElementById('login-btn');
+      document.getElementById('error-box').style.display = 'none';
+      if (!prn || !password) { showError('Please enter your PRN and password.'); return; }
+      btn.disabled = true; btn.textContent = 'Verifying...';
+      try {
+        const res  = await fetch(`${API}/api/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({prn,password,role}) });
+        const data = await res.json();
+        if (data.success) {
+          sessionStorage.setItem('user', JSON.stringify(data));
+          window.location.href = role === 'admin' ? 'GradeVault-faculty.html' : 'GradeVault-student.html';
+        } else { showError(data.error || 'Invalid credentials. Please try again.'); }
+      } catch(e) { showError('Cannot reach server. Please ensure the backend is running.'); }
+      finally { btn.disabled = false; btn.textContent = 'Enter Portal →'; }
+    }
+
+    function showError(msg) { const el = document.getElementById('error-box'); el.textContent = msg; el.style.display = 'block'; }
+    document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  </script>
+
+</body>
+</html>
