@@ -1,6 +1,6 @@
 # dhanrajgupta.xyz
 
-Portfolio of Dhanraj Gupta: cloud security & Web3 infrastructure. Static site built with [Astro](https://astro.build), deployed from GitHub to Cloudflare Pages.
+Portfolio of Dhanraj Gupta: cloud security & Web3 infrastructure. Static site built with [Astro](https://astro.build), deployed from GitHub to Cloudflare Workers.
 
 ## Edit the content
 
@@ -25,13 +25,13 @@ npm install          # once
 npm run dev          # local dev server at http://localhost:4321
 npm run build        # production build into dist/
 npm run check        # type and template checks
-npm run preview:cf   # serve dist/ the way Cloudflare Pages will (redirects + headers)
+npm run preview:cf   # build, then serve dist/ the way Cloudflare will (redirects, headers, 404 page)
 npm run og           # re-render public/og.png and favicons (needs Chrome or Edge)
 ```
 
 ## Deploy
 
-Cloudflare Pages builds the site from this GitHub repo. Every push to `main` runs `npm run build` (Node version from `.nvmrc`) and publishes `dist/`, usually within two minutes. Pushes to other branches get their own preview URL.
+The site runs on Cloudflare Workers as static assets only (no Worker script); `wrangler.jsonc` holds the settings. Workers Builds is connected to this GitHub repo: every push to `main` runs `npm run build` (Node version from `.nvmrc`), then `npx wrangler deploy` uploads `dist/`. It's usually live within two minutes.
 
 ```bash
 git add -A
@@ -39,14 +39,16 @@ git commit -m "Describe the change"
 git push
 ```
 
-To roll back: Cloudflare dashboard → Workers & Pages → the project → Deployments → pick an earlier deployment → "Rollback to this deployment".
+The Worker name in `wrangler.jsonc` (`dhanrajgupta-xyz`) must match the Worker in the Cloudflare dashboard, or the build fails.
+
+To roll back: Cloudflare dashboard → Workers & Pages → `dhanrajgupta-xyz` → Deployments → pick an earlier version → Rollback.
 
 ## What else ships in `public/`
 
 - **Legacy apps** (`credchain-*.html`, `credchain-config.js`, `GradeVault-*.html`, `securevault/`): copied byte-for-byte from the old site by `scripts/mirror_legacy.py`, minus Cloudflare's injected analytics tag, so the same URLs keep working.
 - **`Dhanraj_Gupta_Resume.pdf`**: the one-page résumé served at `/Dhanraj_Gupta_Resume.pdf` and `/resume`.
 - **`_redirects`**: `/credchain` → `/credchain-issue` (the old résumé linked there), `/resume`, and a fix for SecureVault's root-level `/pages/*` redirects.
-- **`_headers`**: a strict Content-Security-Policy, HSTS, frame and permissions headers on `/` and `/links` only. The legacy apps load third-party scripts, so they keep Cloudflare's defaults. Because the CSP blocks inline code, keep all scripts and styles in `src/` (Astro bundles them into files).
+- **`_headers`**: `nosniff` and a referrer policy on every path, plus a strict Content-Security-Policy, HSTS, frame and permissions headers on `/` and `/links`. The legacy apps load third-party scripts, so they only get the first two. Because the CSP blocks inline code, keep all scripts and styles in `src/` (Astro bundles them into files).
 
 Old shared links like `dhanrajgupta.xyz/#exchanges` and `/#wallets` are redirected to `/links` by `src/scripts/site.ts`.
 

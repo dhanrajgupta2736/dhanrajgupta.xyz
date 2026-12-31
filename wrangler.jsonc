@@ -1,0 +1,17 @@
+// Cloudflare Workers config. On every push to main, Workers Builds runs
+// `npm run build` and then `npx wrangler deploy`, which uploads dist/ as static
+// assets (there is no Worker script). dist/_headers and dist/_redirects come
+// from public/ and are applied by Cloudflare.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Must match the Worker name in the Cloudflare dashboard.
+  "name": "dhanrajgupta-xyz",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist",
+    // Serve dist/404.html with a 404 status for unknown paths.
+    "not_found_handling": "404-page",
+    // /links serves links.html; /securevault redirects to /securevault/.
+    "html_handling": "auto-trailing-slash"
+  }
+}

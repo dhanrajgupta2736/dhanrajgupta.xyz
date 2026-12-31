@@ -1,8 +1,8 @@
 """Mirror the legacy static apps (CredChain, GradeVault, SecureVault) from the
-live dhanrajgupta.xyz deployment into public/, so the new Cloudflare Pages
-deployment keeps serving them at the same URLs.
+old dhanrajgupta.xyz deployment into public/, so the new site keeps serving
+them at the same URLs.
 
-Cloudflare Pages quirks handled here:
+Quirks of the old Cloudflare Pages deployment handled here:
   * The old deployment has no 404.html, so unknown paths return the root
     index.html with HTTP 200. Every 200 response is compared to the root page.
   * /name.html is 308-redirected to /name, and /dir is 308-redirected to /dir/.
