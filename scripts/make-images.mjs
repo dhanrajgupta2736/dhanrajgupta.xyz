@@ -1,13 +1,17 @@
-// Renders public/og.png and the favicon PNGs from local templates using the
-// installed Chrome. Run with: npm run og
+// Renders public/og.png from the live hero (light theme), plus the favicon PNGs, using the installed Chrome.
+//
+//   1. npm run dev            (in another terminal; or point SITE_URL at any running copy)
+//   2. npm run og
+//
 // Needs the `puppeteer-core` dev dependency and a local Chrome or Edge.
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { existsSync, writeFileSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '..', 'public');
+const siteUrl = process.env.SITE_URL ?? 'http://localhost:4321';
 
 const chromePaths = [
   process.env.CHROME_PATH,
@@ -19,13 +23,32 @@ const chromePaths = [
 const executablePath = chromePaths.find((p) => existsSync(p));
 if (!executablePath) throw new Error('Chrome not found. Set CHROME_PATH.');
 
-const browser = await puppeteer.launch({ executablePath, headless: 'new', args: ['--allow-file-access-from-files'] });
+const browser = await puppeteer.launch({ executablePath, headless: 'new', args: ['--hide-scrollbars'] });
 const page = await browser.newPage();
 
-// 1. Social preview, 1200x630.
+// 1. Social preview, 1200x630: the real hero with the long copy, buttons and nav links hidden.
+await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
 await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
-await page.goto(pathToFileURL(join(here, 'og.html')).href, { waitUntil: 'networkidle0' });
+await page.goto(siteUrl, { waitUntil: 'networkidle0', timeout: 120000 });
 await page.evaluate(() => document.fonts.ready);
+await page.addStyleTag({
+  content: `
+    .nav-links, .nav-actions, .rotator-line, .hero .lede, .hero .ctas, .tapes, astro-dev-toolbar { display: none !important; }
+    .hero-visual { transform: translateY(-24px) scale(0.9) !important; }
+    .hero { min-height: 630px !important; padding-top: 0 !important; }
+    .hero-inner { min-height: 630px !important; padding-block: 96px 40px !important; align-items: center !important; }
+    .hero .title { font-size: 74px !important; }
+    .og-domain { margin-left: auto; padding: 8px 16px; border: 1px solid rgb(124 92 255 / 0.35); border-radius: 999px;
+      background: rgb(255 255 255 / 0.7); color: #3b2a8f; font: 600 17px/1 'Geist Mono Variable', monospace; }
+  `,
+});
+await page.evaluate(() => {
+  const d = document.createElement('span');
+  d.className = 'og-domain';
+  d.textContent = 'dhanrajgupta.xyz';
+  document.querySelector('.nav-inner')?.append(d);
+});
+await new Promise((r) => setTimeout(r, 2500)); // let the intro animations finish
 await page.screenshot({ path: join(pub, 'og.png') });
 
 // 2. Icons: full-bleed square for Apple, rounded mark on transparent for the rest.

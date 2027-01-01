@@ -26,7 +26,7 @@ npm run dev          # local dev server at http://localhost:4321
 npm run build        # production build into dist/
 npm run check        # type and template checks
 npm run preview:cf   # build, then serve dist/ the way Cloudflare will (redirects, headers, 404 page)
-npm run og           # re-render public/og.png and favicons (needs Chrome or Edge)
+npm run og           # re-render public/og.png and favicons (needs `npm run dev` running, and Chrome or Edge)
 ```
 
 ## Deploy
